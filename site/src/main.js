@@ -1,4 +1,4 @@
-// SafetyCatch website: the mobile menu and the language picker. Apache-2.0.
+// SafetyCatch website: the mobile menu, the tool walk-through and the language picker. Apache-2.0.
 'use strict';
 
 // ---- mobile menu ------------------------------------------------------------
@@ -20,6 +20,117 @@ if (toggle && list) {
       toggle.focus();
     }
   });
+}
+
+// ---- tool walk-through --------------------------------------------------------
+// One tab per tool. Each tool has a small scene with four steps; the scene's
+// data-step attribute says which step is shown, and the stylesheet does the rest.
+// The steps play by themselves only while the walk-through is on screen, never
+// when the visitor asked their device for less motion, and "Pause" stops them.
+const demo = document.querySelector('[data-demo]');
+
+if (demo) {
+  const STEP_MS = 3400; // the same as --step-ms in the stylesheet
+  const LAST_STEP = 4;
+  const tabs = [...demo.querySelectorAll('[role="tab"]')];
+  const panels = tabs.map((t) => document.getElementById(t.getAttribute('aria-controls') || ''));
+  const playButton = demo.querySelector('.demo__play');
+  const playLabel = demo.querySelector('.demo__play-label');
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  let active = 0;
+  let step = LAST_STEP;
+  let wantsPlay = !calm.matches; // what the visitor chose (or the default)
+  let onScreen = false;
+  let timer = 0;
+
+  const showStep = (n) => {
+    step = n;
+    const panel = panels[active];
+    if (!panel) return;
+    const scene = panel.querySelector('.scene');
+    if (scene) scene.setAttribute('data-step', String(n));
+    for (const b of panel.querySelectorAll('.step')) {
+      if (b.dataset.step === String(n)) b.setAttribute('aria-current', 'step');
+      else b.removeAttribute('aria-current');
+    }
+  };
+
+  const schedule = () => {
+    window.clearTimeout(timer);
+    const playing = wantsPlay && onScreen && !document.hidden;
+    demo.classList.toggle('is-playing', playing);
+    if (!playing) return;
+    timer = window.setTimeout(
+      () => {
+        showStep(step >= LAST_STEP ? 1 : step + 1);
+        schedule();
+      },
+      step >= LAST_STEP ? STEP_MS * 1.6 : STEP_MS,
+    );
+  };
+
+  const select = (index, focus) => {
+    active = index;
+    tabs.forEach((t, i) => {
+      t.setAttribute('aria-selected', String(i === index));
+      t.tabIndex = i === index ? 0 : -1;
+      const panel = panels[i];
+      if (panel) panel.hidden = i !== index;
+    });
+    if (focus) tabs[index].focus();
+    showStep(wantsPlay ? 1 : LAST_STEP);
+    schedule();
+  };
+
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(i, false));
+    t.addEventListener('keydown', (e) => {
+      const to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      select((to + tabs.length) % tabs.length, true);
+    });
+  });
+
+  // A step can be opened by hand; the playback then goes on from there.
+  demo.addEventListener('click', (e) => {
+    const b = e.target instanceof Element ? e.target.closest('.step') : null;
+    if (!b || !b.dataset.step) return;
+    showStep(Number(b.dataset.step));
+    schedule();
+  });
+
+  const label = () => {
+    if (playLabel) playLabel.textContent = wantsPlay ? 'Pause' : 'Play';
+  };
+  if (playButton) {
+    playButton.addEventListener('click', () => {
+      wantsPlay = !wantsPlay;
+      label();
+      if (wantsPlay && step >= LAST_STEP) showStep(1);
+      schedule();
+    });
+  }
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(
+      (entries) => {
+        const seen = entries[entries.length - 1].isIntersecting;
+        if (seen && !onScreen && wantsPlay) showStep(1); // start each visit from the first step
+        onScreen = seen;
+        schedule();
+      },
+      { threshold: 0.15 },
+    ).observe(demo);
+  } else {
+    onScreen = true;
+  }
+  document.addEventListener('visibilitychange', schedule);
+
+  label();
+  select(0, false);
+  showStep(LAST_STEP); // the complete picture until the walk-through scrolls into view
 }
 
 // ---- language picker ----------------------------------------------------------
