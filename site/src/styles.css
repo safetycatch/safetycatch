@@ -2601,6 +2601,27 @@ kbd {
   font-size: 15.5px;
 }
 
+/* Families: four cards in two columns. Cards that are not links do not lift on hover. */
+.open--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.open__item--static:hover {
+  transform: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), var(--shadow-1, none);
+}
+
+.open__item a {
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.org__cta {
+  margin-top: 28px;
+  text-align: center;
+}
+
 /* ------------------------------------------------------------------ FAQ */
 .faq {
   display: grid;
