@@ -4,6 +4,8 @@
 
 Website: **https://safetycatch.github.io/safetycatch/** (source in [site/](site/), built and checked in headless Chrome by the `Website` workflow).
 
+How it all works: [system flow diagrams](docs/SYSTEM-FLOW.md) · [requirements (SRS)](docs/SRS.md) · [architecture](docs/ARCHITECTURE.md).
+
 AI has made phishing, deepfake fraud and data theft cheaper and more convincing, but almost every attack still needs you (or your AI agent) to *do* something: paste a command, type a login code, scan a QR code, approve an app, share a photo, run a plugin. SafetyCatch checks those actions privately on your own device and explains the risk in plain language.
 
 > SafetyCatch was first developed under the working name "ActionGuard". See `docs/PUBLISHING.md` for the name check, licence and launch plan.

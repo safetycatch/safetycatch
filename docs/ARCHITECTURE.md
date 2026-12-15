@@ -1,5 +1,7 @@
 # SafetyCatch suite architecture
 
+Diagrams of the running system: [SYSTEM-FLOW.md](SYSTEM-FLOW.md). Requirements: [SRS.md](SRS.md).
+
 ## The idea in one sentence
 
 Modern scams and data theft succeed at a **moment of action** — pasting a command, typing a login code, scanning a QR code, approving an app, sharing a photo, letting an AI agent run a skill. SafetyCatch puts a small, private, explainable check in front of each of those moments.
@@ -14,13 +16,13 @@ Modern scams and data theft succeed at a **moment of action** — pasting a comm
                          │  qr · secrets · download ·   │
                          │  message analyzers           │
                          └──────────────┬───────────────┘
-              imports (file:../safetycatch-engine, bundled with esbuild)
+              imports (link:../safetycatch-engine, bundled with esbuild)
         ┌───────────────┬───────────────┼────────────────┬─────────────────┐
         ▼               ▼               ▼                ▼                 │
  safetycatch-browser-extension  safetycatch-   safetycatch-     safetycatch-         │
- MV3 extension        mobile (PWA)   desktop (Node +  agent (Node CLI)     │
- Chrome/Edge/Firefox  share-to-check PowerShell)      AI-agent config      │
- paste guard, device- safe QR scan,  clipboard paste  seal, rug-pull       │
+ MV3 extension        scam-checker   clipboard-guard  mcp-guard (CLI)      │
+ Chrome/Edge/Firefox  (PWA) share-  (Node + Power-   AI-agent config      │
+ paste guard, device- to-check, QR,   Shell) paste     seal, rug-pull       │
  code/OAuth warnings, message check  guard, cookie-   alerts, hidden-text  │
  look-alike logins,                  theft launch     scan, Claude Code    │
  AI-chat leak guard,                 watcher          hook, MCP checks     │
