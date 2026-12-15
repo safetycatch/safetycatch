@@ -11,7 +11,9 @@
 //   practices) finds no violations, in the light and the dark scheme;
 // - dark mode turns the page dark, and "less transparency" / "more contrast"
 //   give solid surfaces without blur;
-// - every colour pair declared in design/safetycatch-tokens.css passes.
+// - every colour pair declared in design/safetycatch-tokens.css passes;
+// - Pause stops every endless animation, and the focus ring on the dark
+//   results band has 3:1 contrast.
 // SHOTS=<folder> saves full-page screenshots for review (default: .shots/).
 // SITE_URL=<address> checks a published copy instead of dist/.
 //   node scripts/build.ts && node scripts/check.ts
@@ -246,6 +248,42 @@ try {
     check(`${label}: every glass surface is solid and has no blur`, solid.length === 0, solid.join(', '));
     await s.close();
   }
+
+  // ---- 7. Motion can be stopped, and focus is visible on the dark band ----------------
+  // WCAG 2.2.2: after Pause nothing on the page loops forever (the hero cards
+  // no longer drift; the walk-through's small loops pause with it).
+  const mo = await browser.page();
+  await mo.viewport(1280, 800);
+  await load(mo, server.url);
+  await mo.evaluate(`document.getElementById('tools').scrollIntoView({ block: 'start', behavior: 'instant' })`);
+  await new Promise((r) => setTimeout(r, 1500));
+  const loops = `document.getAnimations().filter((a) => a.playState === 'running' && a.effect && a.effect.getComputedTiming().iterations === Infinity).length`;
+  const playing = await mo.evaluate<boolean>(`document.querySelector('.demo').classList.contains('is-playing')`);
+  await mo.evaluate(`document.querySelector('.demo__play').click()`);
+  await new Promise((r) => setTimeout(r, 400));
+  // open step 2, where most loops live, while paused
+  await mo.evaluate(`document.querySelector('.demo__panel:not([hidden]) .step[data-step="2"]').click()`);
+  await new Promise((r) => setTimeout(r, 400));
+  const afterPause = await mo.evaluate<number>(loops);
+  const paused = await mo.evaluate<boolean>(`!document.querySelector('.demo').classList.contains('is-playing')`);
+  check('Pause stops every endless animation on the page (WCAG 2.2.2)', playing && paused && afterPause === 0, `was playing ${playing}, paused ${paused}, endless animations still running ${afterPause}`);
+  await mo.close();
+
+  // WCAG 1.4.11: the focus ring on the always-dark results band has 3:1 or more
+  // against the band, in the light scheme too.
+  const fo = await browser.page();
+  await fo.viewport(1280, 800);
+  await load(fo, server.url);
+  const ring = await fo.evaluate<{ ratio: number; width: string }>(`(() => {
+    const lum = ${lum};
+    const el = document.querySelector('.honest .btn');
+    el.focus();
+    const cs = getComputedStyle(el);
+    const a = lum(cs.outlineColor), b = lum('rgb(10, 18, 25)');
+    return { ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), width: cs.outlineWidth };
+  })()`);
+  check('results band: the focus ring has 3:1 or more against the dark band (light scheme)', ring.ratio >= 3 && ring.width === '3px', `${ring.ratio.toFixed(2)}:1, ${ring.width}`);
+  await fo.close();
 } finally {
   await browser.close();
   await server.close();
