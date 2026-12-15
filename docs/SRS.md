@@ -226,7 +226,7 @@ flowchart LR
   P --> UC4["See why a login page<br/>is fake"]
   D((Developer)) --> UC5["Scan AI-agent configs"]
   D --> UC6["Block a risky tool call<br/>(hook)"]
-  S((Survivor /<br/>advocate)) --> UC7["Check a phone<br/>for stalkerware"]
+  S(("Survivor or advocate")) --> UC7["Check a phone<br/>for stalkerware"]
   S --> UC8["Prepare takedown notices"]
   ADM((Admin)) --> UC9["Deploy the extension<br/>with a policy"]
 ```
