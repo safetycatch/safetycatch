@@ -7,7 +7,8 @@
   <meta name="referrer" content="no-referrer">
   <title>SafetyCatch: check the risky step before you take it</title>
   <meta name="description" content="Free, open-source tools that check a message, link, QR code or pasted command on your own device and explain the risk in plain words. Nothing you check is sent anywhere.">
-  <meta name="theme-color" content="#eef1f4">
+  <meta name="theme-color" content="#eef1f4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c1116" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
   <meta property="og:title" content="SafetyCatch: check the risky step before you take it">
   <meta property="og:description" content="Free, open-source tools that check messages, links, QR codes and pasted commands on your own device. Nothing you check is sent anywhere.">
@@ -17,6 +18,7 @@
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="preload" href="./fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./fonts/fonts.css">
+  <link rel="stylesheet" href="./tokens.css">
   <link rel="stylesheet" href="./styles.css">
   <script src="./main.js" defer></script>
 </head>
@@ -65,6 +67,7 @@
           <li><svg class="i" aria-hidden="true"><use href="#i-solid-user-slash"></use></svg>No account</li>
           <li><svg class="i" aria-hidden="true"><use href="#i-solid-eye-slash"></use></svg>No tracking</li>
           <li><svg class="i" aria-hidden="true"><use href="#i-solid-language"></use></svg>Opens in your language</li>
+          <li><a href="#results"><svg class="i" aria-hidden="true"><use href="#i-solid-chart-simple"></use></svg>Published miss rate</a></li>
         </ul>
       </div>
 

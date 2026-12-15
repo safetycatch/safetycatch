@@ -1,6 +1,9 @@
 /* SafetyCatch website. Copyright 2026 The SafetyCatch Authors. Apache-2.0. */
 
+/* The shared colours (design/safetycatch-tokens.css) load first as tokens.css;
+   this file takes the focus ring and the dark-mode text colours from them. */
 :root {
+  color-scheme: light dark;
   --ink: #12151c;
   --ink-2: #3a414e;
   --ink-3: #59606d;
@@ -9,7 +12,18 @@
   --brand: #0b5d5b;
   --brand-deep: #073d3c;
   --brand-tint: #d9ebe8;
-  --focus: #0b57d0;
+  --focus: var(--sc-focus, #0b57d0);
+  /* text in the brand colour (links, headings' italic words); a lighter teal in dark mode */
+  --accent: var(--brand);
+  --accent-deep: var(--brand-deep);
+  /* frosted glass, and the solid colours used instead when transparency is turned down */
+  --glass-top: rgba(255, 255, 255, 0.74);
+  --glass-bottom: rgba(255, 255, 255, 0.5);
+  --glass-edge: rgba(255, 255, 255, 0.85);
+  --glass-shine: rgba(255, 255, 255, 0.9);
+  --solid: #ffffff;
+  --solid-page: #eef1f4;
+  --solid-edge: var(--sc-border-strong, #6b7782);
   --safe: #1f8a4c;
   --low: #2f6fb5;
   --medium: #c48600;
@@ -184,9 +198,9 @@ kbd {
 }
 
 .glass {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.74) 0%, rgba(255, 255, 255, 0.5) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), var(--shadow-1);
+  background: linear-gradient(180deg, var(--glass-top) 0%, var(--glass-bottom) 100%);
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-shine), var(--shadow-1);
   -webkit-backdrop-filter: blur(22px) saturate(1.5);
   backdrop-filter: blur(22px) saturate(1.5);
 }
@@ -431,6 +445,14 @@ kbd {
 
 .facts .i {
   color: var(--brand);
+}
+
+.facts a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  font-weight: 550;
 }
 
 .hero__stage {
@@ -3361,5 +3383,280 @@ kbd {
   .foot__grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 28px;
+  }
+}
+
+/* ------------------------------------------------------------------ dark mode */
+/* The page follows the system's dark setting. The pictures of the apps (phone,
+   floating cards, the walk-through scenes and the small drawings in "Where it
+   helps") stay light: they show the apps as most people see them. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: var(--sc-ink, #eef1f4);
+    --ink-2: var(--sc-ink-2, #b6c0ca);
+    --ink-3: var(--sc-ink-3, #9aa5b1);
+    --line: rgba(255, 255, 255, 0.11);
+    --pearl: #0c1116;
+    --brand-tint: #133b39;
+    --accent: var(--sc-link, #62cdc7);
+    --accent-deep: #8fe6dc;
+    --glass-top: rgba(31, 39, 48, 0.8);
+    --glass-bottom: rgba(22, 28, 35, 0.66);
+    --glass-edge: rgba(255, 255, 255, 0.09);
+    --glass-shine: rgba(255, 255, 255, 0.06);
+    --solid: #161d24;
+    --solid-page: #0c1116;
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+    --shadow-2: 0 1px 2px rgba(0, 0, 0, 0.3), 0 24px 48px -24px rgba(0, 0, 0, 0.75);
+  }
+
+  /* pictures of the apps keep the light colours */
+  .phone,
+  .float,
+  .moment__art,
+  .stage {
+    color-scheme: light;
+    --ink: #12151c;
+    --ink-2: #3a414e;
+    --ink-3: #59606d;
+    --line: rgba(18, 21, 28, 0.09);
+    --brand-tint: #d9ebe8;
+    --accent: #0b5d5b;
+    --accent-deep: #073d3c;
+    --glass-top: rgba(255, 255, 255, 0.74);
+    --glass-bottom: rgba(255, 255, 255, 0.5);
+    --glass-edge: rgba(255, 255, 255, 0.85);
+    --glass-shine: rgba(255, 255, 255, 0.9);
+    --solid: #ffffff;
+    --solid-page: #eef1f4;
+    --shadow-1: 0 1px 2px rgba(18, 21, 28, 0.05), 0 8px 24px -12px rgba(18, 21, 28, 0.16);
+    --shadow-2: 0 1px 2px rgba(18, 21, 28, 0.05), 0 24px 48px -24px rgba(18, 21, 28, 0.28);
+    color: var(--ink);
+  }
+
+  body::before {
+    background:
+      radial-gradient(55% 45% at 88% 6%, #12213a 0%, transparent 62%),
+      radial-gradient(38% 32% at 6% 22%, #261827 0%, transparent 70%),
+      radial-gradient(46% 40% at 72% 78%, #0f2a27 0%, transparent 70%),
+      radial-gradient(40% 30% at 18% 92%, #1b1a33 0%, transparent 70%),
+      linear-gradient(180deg, #0d1218 0%, #0a0e13 100%);
+  }
+
+  body::after {
+    opacity: 0.18;
+  }
+
+  .hero::before {
+    opacity: 0.22;
+  }
+
+  .cta::before {
+    opacity: 0.2;
+  }
+
+  a,
+  h1 em,
+  h2 em,
+  .eyebrow,
+  .facts .i,
+  .open__item > .i,
+  .open__item a,
+  .privacy__list > li > .i,
+  .foot a:hover {
+    color: var(--accent);
+  }
+
+  a:hover {
+    color: var(--accent-deep);
+  }
+
+  .moment__tag {
+    color: var(--accent) !important;
+  }
+
+  .skip,
+  .skip:focus {
+    color: #0c1116;
+  }
+
+  .top {
+    background: rgba(12, 17, 22, 0.74);
+  }
+
+  .nav__list a:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .pill {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .btn--ghost {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  .btn--ghost:hover {
+    background: rgba(255, 255, 255, 0.13);
+  }
+
+  .status--live {
+    color: #7fd9a0;
+  }
+
+  .demo__tab,
+  .demo__play,
+  .langs__btn {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+
+  .demo__tab:hover,
+  .demo__play:hover,
+  .langs__btn:hover {
+    background: rgba(255, 255, 255, 0.11);
+    border-color: rgba(98, 205, 199, 0.5);
+  }
+
+  .demo__tab[aria-selected='true'],
+  .langs__btn[aria-pressed='true'] {
+    background: var(--brand);
+    border-color: #2f9c96;
+  }
+
+  .step:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .step__n {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.22);
+  }
+
+  .step[aria-current='step'] {
+    background: #1b232c;
+    border-color: rgba(98, 205, 199, 0.35);
+  }
+
+  .also--warn {
+    background: rgba(246, 200, 111, 0.1);
+    border-color: rgba(246, 200, 111, 0.32);
+  }
+
+  .also--warn .i {
+    color: #f6c86f;
+  }
+
+  .start {
+    background: rgba(98, 205, 199, 0.07);
+    border-color: rgba(98, 205, 199, 0.2);
+  }
+
+  .start h4,
+  .start code,
+  .start li::before,
+  .mono-chip {
+    color: var(--accent-deep);
+  }
+
+  .start li::before {
+    background: #1b232c;
+    border-color: rgba(98, 205, 199, 0.35);
+  }
+
+  .start code,
+  .mono-chip {
+    background: rgba(98, 205, 199, 0.1);
+  }
+
+  .mono-chip {
+    border-color: rgba(98, 205, 199, 0.25);
+  }
+
+  .open__item:hover,
+  .open__item--static:hover {
+    box-shadow: inset 0 1px 0 var(--glass-shine), var(--shadow-2);
+  }
+
+  .foot {
+    background: rgba(0, 0, 0, 0.22);
+  }
+}
+
+@media (prefers-color-scheme: dark) and (max-width: 920px) {
+  .nav__toggle {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .nav__list {
+    background: rgba(12, 17, 22, 0.97);
+  }
+}
+
+/* ---------------------------------------------- less transparency, more contrast */
+/* For people who turned transparency down or contrast up: solid surfaces, no
+   blur, no glow, and borders that are easy to see. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  body::before {
+    background: var(--solid-page);
+  }
+
+  body::after,
+  .hero::before,
+  .cta::before {
+    display: none;
+  }
+
+  .glass,
+  .top,
+  .nav__list,
+  .pill,
+  .btn--ghost,
+  .demo__tab,
+  .demo__play,
+  .langs__btn,
+  .step__n,
+  .nav__toggle {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .glass {
+    background: var(--solid);
+    border-color: var(--solid-edge);
+    box-shadow: var(--shadow-1);
+  }
+
+  .top,
+  .nav__list {
+    background: var(--solid-page);
+  }
+
+  .top {
+    border-bottom-color: var(--solid-edge);
+  }
+
+  .pill,
+  .btn--ghost,
+  .demo__tab:not([aria-selected='true']),
+  .demo__play,
+  .langs__btn:not([aria-pressed='true']),
+  .step__n,
+  .nav__toggle {
+    background: var(--solid);
+    border-color: var(--solid-edge);
+  }
+
+  .foot {
+    background: var(--solid-page);
+    border-top-color: var(--solid-edge);
+  }
+
+  .faq__list,
+  .faq details,
+  .platforms {
+    border-color: var(--solid-edge);
   }
 }

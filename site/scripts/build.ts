@@ -83,6 +83,8 @@ for (const page of pages) {
 const css = readFileSync(path.join(SRC, 'styles.css'), 'utf8');
 writeFileSync(path.join(DIST, 'styles.css'), css);
 used += css;
+// The shared SafetyCatch colours (design/ in this repository), loaded before styles.css.
+copyFileSync(path.resolve(ROOT, '..', 'design', 'safetycatch-tokens.css'), path.join(DIST, 'tokens.css'));
 copyFileSync(path.join(SRC, 'main.js'), path.join(DIST, 'main.js'));
 copyFileSync(path.join(SRC, 'favicon.svg'), path.join(DIST, 'favicon.svg'));
 let images = 0;

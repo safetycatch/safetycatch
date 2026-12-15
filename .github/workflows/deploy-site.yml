@@ -7,10 +7,12 @@ on:
     branches: [main]
     paths:
       - 'site/**'
+      - 'design/**'
       - '.github/workflows/deploy-site.yml'
   pull_request:
     paths:
       - 'site/**'
+      - 'design/**'
       - '.github/workflows/deploy-site.yml'
   workflow_dispatch:
 

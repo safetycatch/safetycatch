@@ -97,7 +97,7 @@ export class Browser {
   async page(): Promise<Page> {
     const { targetId } = (await this.send('Target.createTarget', { url: 'about:blank' })) as { targetId: string };
     const { sessionId } = (await this.send('Target.attachToTarget', { targetId, flatten: true })) as { sessionId: string };
-    const p = new Page(this, sessionId);
+    const p = new Page(this, sessionId, targetId);
     for (const d of ['Page.enable', 'Runtime.enable', 'Network.enable', 'Log.enable']) await p.send(d);
     return p;
   }
@@ -115,16 +115,28 @@ export class Browser {
         }, 5000);
       }
     });
-    rmSync(this.#profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+    // On Windows Chrome's helper processes can hold the profile for a moment
+    // after the browser exits; a temporary folder left behind is not a failure.
+    try {
+      rmSync(this.#profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
+    } catch {
+      console.log(`NOTE  could not remove the temporary browser profile ${this.#profile}`);
+    }
   }
 }
 
 export class Page {
   readonly browser: Browser;
   readonly sessionId: string;
-  constructor(browser: Browser, sessionId: string) {
+  readonly targetId: string;
+  constructor(browser: Browser, sessionId: string, targetId: string) {
     this.browser = browser;
     this.sessionId = sessionId;
+    this.targetId = targetId;
+  }
+  /** Close the tab, to keep memory low on small machines. */
+  async close(): Promise<void> {
+    await this.browser.send('Target.closeTarget', { targetId: this.targetId }).catch(() => undefined);
   }
   send(method: string, params: Json = {}): Promise<Json> {
     return this.browser.send(method, params, this.sessionId);

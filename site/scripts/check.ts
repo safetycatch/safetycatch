@@ -8,7 +8,10 @@
 // - every in-page link has a target, outside links use https;
 // - the mobile menu opens, closes with Escape and gives focus back;
 // - an accessibility audit with axe-core (WCAG 2.1 A and AA rules plus best
-//   practices) finds no violations.
+//   practices) finds no violations, in the light and the dark scheme;
+// - dark mode turns the page dark, and "less transparency" / "more contrast"
+//   give solid surfaces without blur;
+// - every colour pair declared in design/safetycatch-tokens.css passes.
 // SHOTS=<folder> saves full-page screenshots for review (default: .shots/).
 // SITE_URL=<address> checks a published copy instead of dist/.
 //   node scripts/build.ts && node scripts/check.ts
@@ -16,6 +19,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkTokens } from '../../design/check-contrast.ts';
 import { Browser, type Page } from './chrome.ts';
 import { serve } from './serve.ts';
 
@@ -47,6 +51,13 @@ const check = (name: string, ok: boolean, detail = ''): void => {
   }
 }
 
+// ---- 0b. The shared colours: every declared pair has enough contrast, light and dark ----
+{
+  const pairs = checkTokens(readFileSync(path.resolve(ROOT, '..', 'design', 'safetycatch-tokens.css'), 'utf8'));
+  const bad = pairs.filter((r) => !r.ok);
+  check('shared colour tokens: every declared pair has enough contrast in light and dark', bad.length === 0, bad.length ? bad.map((r) => `${r.scheme} ${r.fg} on ${r.bg} ${r.ratio}:1`).join(', ') : `${pairs.length} pairs`);
+}
+
 const VIEWPORTS: ReadonlyArray<readonly [string, number, number, boolean]> = [
   ['desktop-1440', 1440, 900, false],
   ['laptop-1024', 1024, 768, false],
@@ -59,6 +70,13 @@ const VIEWPORTS: ReadonlyArray<readonly [string, number, number, boolean]> = [
 const SITE_URL = process.env['SITE_URL'];
 const server = SITE_URL ? { url: SITE_URL.endsWith('/') ? SITE_URL : `${SITE_URL}/`, close: async () => undefined } : await serve(path.join(ROOT, 'dist'));
 const browser = await Browser.launch();
+
+type Media = ReadonlyArray<{ name: string; value: string }>;
+const DARK: Media = [{ name: 'prefers-color-scheme', value: 'dark' }];
+
+async function emulate(p: Page, features: Media): Promise<void> {
+  await p.send('Emulation.setEmulatedMedia', { media: '', features: [...features] });
+}
 
 async function load(p: Page, url: string): Promise<void> {
   await p.goto(url);
@@ -93,6 +111,7 @@ try {
     check(`${name}: every image loads`, broken.length === 0, broken.join(', '));
     const shot = await p.screenshot('png', 0, true);
     writeFileSync(path.join(SHOTS, `${name}.png`), shot);
+    await p.close();
   }
 
   // ---- 2. Requests, errors, links, structure ----------------------------------
@@ -169,9 +188,17 @@ try {
   );
 
   // ---- 5. Accessibility audit (axe-core) ----------------------------------------------
-  for (const [name, width, height, mobile] of [VIEWPORTS[0], VIEWPORTS[3]] as const) {
+  const audits: ReadonlyArray<readonly [string, number, number, boolean, Media]> = [
+    [VIEWPORTS[0]![0], VIEWPORTS[0]![1], VIEWPORTS[0]![2], VIEWPORTS[0]![3], []],
+    [VIEWPORTS[3]![0], VIEWPORTS[3]![1], VIEWPORTS[3]![2], VIEWPORTS[3]![3], []],
+    [`${VIEWPORTS[0]![0]} dark`, VIEWPORTS[0]![1], VIEWPORTS[0]![2], VIEWPORTS[0]![3], DARK],
+    [`${VIEWPORTS[3]![0]} dark`, VIEWPORTS[3]![1], VIEWPORTS[3]![2], VIEWPORTS[3]![3], DARK],
+    [`${VIEWPORTS[0]![0]} dark, less transparency, more contrast`, VIEWPORTS[0]![1], VIEWPORTS[0]![2], VIEWPORTS[0]![3], [...DARK, { name: 'prefers-reduced-transparency', value: 'reduce' }, { name: 'prefers-contrast', value: 'more' }]],
+  ];
+  for (const [name, width, height, mobile, media] of audits) {
     const a = await browser.page();
     await a.send('Page.setBypassCSP', { enabled: true });
+    await emulate(a, media);
     await a.viewport(width, height, mobile ? 2 : 1, mobile);
     await load(a, server.url);
     await a.evaluate(readFileSync(path.join(ROOT, 'node_modules/axe-core/axe.min.js'), 'utf8'));
@@ -180,6 +207,44 @@ try {
       incomplete: r.incomplete.length,
     }))`);
     check(`${name}: accessibility audit (axe-core) finds no violations`, report.violations.length === 0, report.violations.map((v) => `${v.id} (${v.impact}, ${v.nodes}x, e.g. ${v.target})`).join('; ') || `${report.incomplete} rules need a person to check (contrast over glass and images)`);
+    await a.close();
+  }
+
+  // ---- 6. Dark mode, and solid surfaces for less transparency or more contrast ----------
+  const lum = `((c) => { const v = c.match(/[\\d.]+/g).slice(0, 3).map((x) => { const s = Number(x) / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; })`;
+  const d = await browser.page();
+  await emulate(d, DARK);
+  await d.viewport(1280, 800);
+  await load(d, server.url);
+  const dark = await d.evaluate<{ page: number; text: number; picture: number; scheme: string; shot: boolean }>(`(() => {
+    const lum = ${lum};
+    return {
+      page: lum(getComputedStyle(document.body).backgroundColor),
+      text: lum(getComputedStyle(document.getElementById('hero-title')).color),
+      picture: lum(getComputedStyle(document.querySelector('.float .float__title')).color),
+      scheme: getComputedStyle(document.documentElement).colorScheme,
+      shot: true,
+    };
+  })()`);
+  check('dark mode: the page is dark, its text light, and the pictures of the apps keep dark text on light', dark.page < 0.02 && dark.text > 0.6 && dark.picture < 0.05 && dark.scheme.includes('dark'), `page ${dark.page.toFixed(3)}, heading ${dark.text.toFixed(3)}, card title ${dark.picture.toFixed(3)}, color-scheme ${dark.scheme}`);
+  writeFileSync(path.join(SHOTS, 'desktop-1440-dark.png'), await d.screenshot('png', 0, true));
+  await d.close();
+  for (const [label, features] of [
+    ['less transparency', [{ name: 'prefers-reduced-transparency', value: 'reduce' }]],
+    ['more contrast, dark', [...DARK, { name: 'prefers-contrast', value: 'more' }]],
+  ] as const) {
+    const s = await browser.page();
+    await emulate(s, features);
+    await s.viewport(1280, 800);
+    await load(s, server.url);
+    const solid = await s.evaluate<string[]>(`[...document.querySelectorAll('.glass, .top, .pill, .btn--ghost')].filter((el) => {
+      const cs = getComputedStyle(el);
+      const blur = (cs.backdropFilter || cs.webkitBackdropFilter || 'none') !== 'none';
+      const translucent = /rgba\\([^)]*,\\s*0?\\.\\d+\\)/.test(cs.backgroundColor) || /rgba\\([^)]*,\\s*0?\\.\\d+\\)/.test(cs.backgroundImage);
+      return blur || translucent;
+    }).slice(0, 5).map((el) => el.className)`);
+    check(`${label}: every glass surface is solid and has no blur`, solid.length === 0, solid.join(', '));
+    await s.close();
   }
 } finally {
   await browser.close();
