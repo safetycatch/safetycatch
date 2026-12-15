@@ -13,7 +13,7 @@
 // SITE_URL=<address> checks a published copy instead of dist/.
 //   node scripts/build.ts && node scripts/check.ts
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Browser, type Page } from './chrome.ts';
@@ -28,6 +28,24 @@ const check = (name: string, ok: boolean, detail = ''): void => {
   results.push({ name, ok, detail });
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
 };
+
+// ---- 0. Figures on the page match the engine (only where the engine repository lies beside this one) ----
+{
+  const html = readFileSync(path.join(ROOT, 'src', 'index.html'), 'utf8');
+  const shown = /id="engine-version">Engine (\d+\.\d+\.\d+)</.exec(html)?.[1] ?? '';
+  check('the page names an engine version', shown !== '', shown);
+  const engineDir = path.resolve(ROOT, '..', 'safetycatch-engine');
+  if (existsSync(path.join(engineDir, 'package.json'))) {
+    const version = (JSON.parse(readFileSync(path.join(engineDir, 'package.json'), 'utf8')) as { version: string }).version;
+    check('the engine version on the page is the engine\'s own', shown === version, `page ${shown}, engine ${version}`);
+    const bench = readFileSync(path.join(engineDir, 'BENCHMARKS.md'), 'utf8');
+    check('the benchmark report covers that version', bench.includes(`## ${shown} `), shown);
+    const languages = new Set(readFileSync(path.join(engineDir, 'src', 'rules', 'message.ts'), 'utf8').match(/\bL\('[a-z]{2}'/g) ?? []).size;
+    check('"eleven languages" is the number of languages in the message rules', !html.includes('scam phrases in eleven languages') || languages === 11, `${languages} languages`);
+  } else {
+    console.log('SKIP  engine figures: the engine repository is not beside this one');
+  }
+}
 
 const VIEWPORTS: ReadonlyArray<readonly [string, number, number, boolean]> = [
   ['desktop-1440', 1440, 900, false],
