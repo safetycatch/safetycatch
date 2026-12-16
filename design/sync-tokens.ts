@@ -23,12 +23,13 @@ const LOCK_NAME = 'safetycatch-tokens.lock.json';
 const COPY_NAME = 'safetycatch-tokens.css';
 
 /** Apps and where their copy lives. `null` = find it: the folder that holds a
- * `safetycatch-tokens.lock.json` under the repository's src/ (the extension
- * chooses its own place). */
-export const APPS: readonly { repo: string; dir: string | null }[] = [
+ * `safetycatch-tokens.lock.json` under the repository's src/. The extension
+ * keeps no lock file: its own test pins the copy's SHA-256 (test/audit-0.15.test.ts),
+ * so for it only the copy itself is compared. */
+export const APPS: readonly { repo: string; dir: string | null; noLock?: boolean }[] = [
   { repo: 'safetycatch-scam-checker', dir: 'src/app' },
   { repo: 'safetycatch-photo-privacy', dir: 'src/app' },
-  { repo: 'safetycatch-browser-extension', dir: null },
+  { repo: 'safetycatch-browser-extension', dir: 'src/pages', noLock: true },
 ];
 
 export const sha256 = (b: Buffer | string): string => createHash('sha256').update(b).digest('hex');
@@ -58,7 +59,7 @@ export interface AppState {
 export function inspect(workspace = WORKSPACE, source = SOURCE): AppState[] {
   const want = readFileSync(source);
   const wantHash = sha256(want);
-  return APPS.map(({ repo, dir }) => {
+  return APPS.map(({ repo, dir, noLock }) => {
     const root = path.join(workspace, repo);
     if (!existsSync(root)) return { repo, state: 'no repo' };
     const where = dir === null ? findLockDir(root) : path.join(root, dir);
@@ -67,6 +68,7 @@ export function inspect(workspace = WORKSPACE, source = SOURCE): AppState[] {
     if (!existsSync(file)) return { repo, state: 'not yet', file };
     const got = readFileSync(file);
     if (sha256(got) !== wantHash) return { repo, state: 'differs', file, detail: 'copy is not byte-identical to design/safetycatch-tokens.css' };
+    if (noLock) return { repo, state: 'same', file, detail: 'hash pinned by the app\'s own test' };
     const lockFile = path.join(where, LOCK_NAME);
     const lock = existsSync(lockFile) ? (JSON.parse(readFileSync(lockFile, 'utf8')) as { sha256?: string }) : {};
     if (lock.sha256 !== wantHash) return { repo, state: 'differs', file, detail: `${LOCK_NAME} names another sha256` };
@@ -78,13 +80,13 @@ export function write(workspace = WORKSPACE, source = SOURCE): string[] {
   const want = readFileSync(source);
   const lock = `${JSON.stringify({ source: 'safetycatch/design/safetycatch-tokens.css', sha256: sha256(want) }, null, 2)}\n`;
   const written: string[] = [];
-  for (const { repo, dir } of APPS) {
+  for (const { repo, dir, noLock } of APPS) {
     const root = path.join(workspace, repo);
     if (!existsSync(root)) continue;
     const where = dir === null ? findLockDir(root) : path.join(root, dir);
     if (where === null) continue;
     writeFileSync(path.join(where, COPY_NAME), want);
-    writeFileSync(path.join(where, LOCK_NAME), lock);
+    if (!noLock) writeFileSync(path.join(where, LOCK_NAME), lock);
     written.push(path.relative(workspace, path.join(where, COPY_NAME)));
   }
   return written;

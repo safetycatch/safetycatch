@@ -4,7 +4,7 @@
 
 ## How an app uses it
 
-1. Keep a byte-identical copy of `safetycatch-tokens.css` in the app, with `safetycatch-tokens.lock.json` (`{ source, sha256 }`) next to it. `node design/sync-tokens.ts --write` writes both into every app; `node design/sync-tokens.ts` (or `--check`) lists each app's copy as `same`, `differs` or `not yet` and exits with an error when one differs.
+1. Keep a byte-identical copy of `safetycatch-tokens.css` in the app, with `safetycatch-tokens.lock.json` (`{ source, sha256 }`) next to it. `node design/sync-tokens.ts --write` writes both into every app; `node design/sync-tokens.ts` (or `--check`) lists each app's copy as `same`, `differs` or `not yet` and exits with an error when one differs. The browser extension keeps its copy in `src/pages/` without a lock file; its own test pins the SHA-256.
 2. Load the copy before the app's own rules: an `@import "./safetycatch-tokens.css";` at the top of the app's style sheet, bundled into one file by the build, so no extra request is made and the page's CSP does not change. The website copies the file to `dist/tokens.css` instead (`site/scripts/build.ts`).
 3. Map the app's own names onto the shared ones, for example `--focus: var(--sc-focus);`. Map a name only when its value equals the shared one in both schemes; colours that are the app's own keep their values.
 4. In the app's tests, compare the copy with the SHA-256 in its lock file (this runs in the app's own CI, where the suite is not checked out) and, when the suite sits next to the app, with this file.
