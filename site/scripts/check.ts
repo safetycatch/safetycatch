@@ -160,6 +160,29 @@ try {
   await m.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   const escaped = await m.evaluate<boolean>(`getComputedStyle(document.getElementById('nav-list')).display === 'none' && document.activeElement === document.querySelector('.nav__toggle')`);
   check('mobile menu opens, and Escape closes it and returns focus', closed && opened && escaped, `closed ${closed}, opened ${opened}, escape ${escaped}`);
+  await m.close();
+
+  // ---- 3b. Hero on phones: the clipboard card never covers the phone picture ----------
+  // (it used to sit over the picture's reasons at phone widths)
+  const heroBad: string[] = [];
+  for (const width of [320, 375, 414]) {
+    for (const [scheme, media] of [['light', []], ['dark', DARK]] as const) {
+      const hp = await browser.page();
+      await hp.viewport(width, 800, 2, true);
+      await emulate(hp, media);
+      await load(hp, server.url);
+      const r = await hp.evaluate<{ shown: boolean; overlap: number; inside: boolean }>(`(() => {
+        const card = document.querySelector('.float--clip').getBoundingClientRect();
+        const screen = document.querySelector('.phone--hero .phone__screen').getBoundingClientRect();
+        const w = Math.max(0, Math.min(card.right, screen.right) - Math.max(card.left, screen.left));
+        const h = Math.max(0, Math.min(card.bottom, screen.bottom) - Math.max(card.top, screen.top));
+        return { shown: card.width > 0 && card.height > 0, overlap: Math.round(w * h), inside: card.left >= 0 && card.right <= document.documentElement.clientWidth };
+      })()`);
+      if (!r.shown || r.overlap > 0 || !r.inside) heroBad.push(`${width}px ${scheme}: shown ${r.shown}, overlap ${r.overlap}px², inside ${r.inside}`);
+      await hp.close();
+    }
+  }
+  check('phones 320/375/414 px, light and dark: the hero clipboard card does not cover the phone picture', heroBad.length === 0, heroBad.join('; '));
 
   // ---- 4. Language picker ----------------------------------------------------------------
   // English by default; the browser's own language when the app has it; a click

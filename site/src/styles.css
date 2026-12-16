@@ -3240,16 +3240,17 @@ a.open__item:hover {
     display: none;
   }
 
+  /* On a phone the picture fills the width, so a card on top of it would cover
+     its reasons: the card goes below the phone, in the page flow. */
   .float--clip {
-    top: auto;
-    bottom: -6px;
-    left: 50%;
-    margin-left: -110px;
-    transform: rotate(-2deg);
+    position: relative;
+    inset: auto;
+    margin: 20px auto 0;
+    transform: none;
   }
 
   .hero__stage {
-    padding-bottom: 60px;
+    padding-bottom: 8px;
   }
 
   .platforms {

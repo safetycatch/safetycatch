@@ -4,11 +4,18 @@
 
 ## How an app uses it
 
-1. Copy `safetycatch-tokens.css` into the app at build time (the website's `site/scripts/build.ts` copies it to `dist/tokens.css`). Load it before the app's own stylesheet.
-2. Map the app's own names onto the shared ones, for example `--focus: var(--sc-focus);` or `--border-strong: var(--sc-border-strong);`. Do not copy the hex values by hand.
-3. Copy `check-contrast.ts` too and run it in the app's tests: `node check-contrast.ts path/to/safetycatch-tokens.css`. It needs no packages.
+1. Keep a byte-identical copy of `safetycatch-tokens.css` in the app, with `safetycatch-tokens.lock.json` (`{ source, sha256 }`) next to it. `node design/sync-tokens.ts --write` writes both into every app; `node design/sync-tokens.ts` (or `--check`) lists each app's copy as `same`, `differs` or `not yet` and exits with an error when one differs.
+2. Load the copy before the app's own rules: an `@import "./safetycatch-tokens.css";` at the top of the app's style sheet, bundled into one file by the build, so no extra request is made and the page's CSP does not change. The website copies the file to `dist/tokens.css` instead (`site/scripts/build.ts`).
+3. Map the app's own names onto the shared ones, for example `--focus: var(--sc-focus);`. Map a name only when its value equals the shared one in both schemes; colours that are the app's own keep their values.
+4. In the app's tests, compare the copy with the SHA-256 in its lock file (this runs in the app's own CI, where the suite is not checked out) and, when the suite sits next to the app, with this file.
 
-Change a colour here first, run the check, then copy the file into each app in its next release.
+| App | Copy | Mapped |
+|---|---|---|
+| Scam checker (0.9.0) | `src/app/safetycatch-tokens.css` | every colour (its values were the source of this file) |
+| Photo privacy (0.7.1) | `src/app/safetycatch-tokens.css` | strong border, focus ring, the four severity edges; its page, text and brand colours are its own |
+| Browser extension | chosen by the extension: the folder that holds its `safetycatch-tokens.lock.json` | see the extension's changelog |
+
+Change a colour here first, run the check, then run `sync-tokens.ts --write` and release each app.
 
 ## Which pairs must pass
 
