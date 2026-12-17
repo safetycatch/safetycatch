@@ -80,3 +80,5 @@ jobs:
           persist-credentials: false
       - name: Check the requirements traceability matrix
         run: node scripts/check-traceability.ts --ci
+      - name: Check counts the suite states about the tools
+        run: node scripts/check-counts.ts

@@ -12,7 +12,7 @@ The implementing files and tests for every ID are in [TRACEABILITY.md](TRACEABIL
 
 ## Detection engine (ENG)
 
-74 requirements: 72 implemented, 1 partly, 1 planned.
+74 requirements: 70 implemented, 3 partly, 1 planned.
 
 | ID | Requirement | Status |
 |---|---|---|
@@ -22,10 +22,10 @@ The implementing files and tests for every ID are in [TRACEABILITY.md](TRACEABIL
 | ENG-GEN-04 | Scoring shall combine each rule's highest weight with a noisy OR, and the level shall be the score band, never below the worst finding. | Implemented |
 | ENG-GEN-05 | Combo rules shall fire when tagged findings co-occur and absorb the findings they explain. | Implemented |
 | ENG-GEN-06 | Context caps shall limit the level (URL without a high finding → medium; command whose serious findings are only URL findings → medium; educational page → medium, or high when it carries a dangerous command and is not a long article). | Implemented (fixed in 0.1.36 (score clamped to the capped band)) |
-| ENG-GEN-07 | Verdicts shall hold at most 50 findings sorted most severe first and at most 4 advice lines. | Implemented |
+| ENG-GEN-07 | Verdicts shall hold at most 50 findings sorted most severe first and at most 4 advice lines. | Partly (the 50-finding cap has no dedicated test) |
 | ENG-GEN-08 | Evidence and params shall be sanitised (invisible and bidi characters shown as `<U+XXXX>`, control characters dropped, length-limited) and secrets masked. | Implemented |
 | ENG-GEN-09 | Regular expressions shall stay linear: 100 KB backtracking bait shall finish inside the robustness budget. | Implemented |
-| ENG-GEN-10 | Nested analyses shall be depth-limited (URL 2, command 2 layers and 5 payloads, message 2). | Implemented |
+| ENG-GEN-10 | Nested analyses shall be depth-limited (URL 2, command 2 layers and 5 payloads, message 2). | Partly (command depth tested; URL and message depth limits untested) |
 | ENG-GEN-11 | Results shall be deterministic for the same input and version. | Implemented |
 | ENG-GEN-12 | Text normalisation shall undo disguises before phrase matching (invisible characters, look-alike and small-capital letters, stray combining marks, dashes and quotes, native digits) while keeping a map back to the original offsets. | Implemented |
 | ENG-GEN-13 | A literal pre-filter shall skip patterns that cannot match and shall never reject text that the pattern matches. | Implemented |
@@ -93,7 +93,7 @@ The implementing files and tests for every ID are in [TRACEABILITY.md](TRACEABIL
 
 ## Browser extension (EXT)
 
-49 requirements: 45 implemented, 3 partly, 1 planned.
+49 requirements: 44 implemented, 4 partly, 1 planned.
 
 | ID | Requirement | Status |
 |---|---|---|
@@ -141,7 +141,7 @@ The implementing files and tests for every ID are in [TRACEABILITY.md](TRACEABIL
 | EXT-042 | The build shall produce reproducible Chrome and Firefox zips, enforce size budgets, and keep source maps out of packages. | Implemented |
 | EXT-043 | The Firefox build shall work as an MV3 event page with optional site access. | Partly (never run in Firefox, README:9, CHANGELOG 0.15.0 "Not done") |
 | EXT-044 | Pre-filters shall keep ordinary pages from waking the service worker, with tables generated from the engine and a test that fails when they are out of date. | Implemented |
-| EXT-045 | The service worker shall warm the page-text rules ahead of time when a tab opens a publish-anything platform. | Implemented |
+| EXT-045 | The service worker shall warm the page-text rules ahead of time when a tab opens a publish-anything platform. | Partly (code exists; no automated test exercises warmPageRules or warmIfPlatform) |
 | EXT-046 | Firefox download handling and Firefox runtime checks of the UI. | Planned |
 | EXT-047 | The extension shall be built against the engine commit named in `engine.lock.json`; the release refuses any other engine. | Implemented (since 0.16.0 (EXT-F9)) |
 | EXT-048 | The build shall fail when a shipped script contains eval, new Function, innerHTML, document.write, a network API or a fetch of anything not packaged. | Implemented (since 0.16.0 (EXT-F11)) |
@@ -230,7 +230,7 @@ The implementing files and tests for every ID are in [TRACEABILITY.md](TRACEABIL
 | PHO-019 | The service worker shall refuse cross-origin and non-GET requests. | Implemented |
 | PHO-020 | The page CSP shall forbid remote and inline scripts and allow only `connect-src 'self'` and `wasm-unsafe-eval`, and the build shall neutralise the MediaPipe logger. | Implemented |
 | PHO-021 | The app shall offer a neutral file name (`photo-N.ext`). | Implemented |
-| PHO-022 | The app shall save by download, or share by the Web Share API when files can be shared. | Partly (test gap) |
+| PHO-022 | The app shall save by download, or share by the Web Share API when files can be shared. | Partly (browser-only; no automated check of download or Web Share) |
 | PHO-023 | The app shall warn that visible content (signs, places) is not removed, and that iOS may hand over a converted copy. | Implemented |
 | PHO-024 | The app shall support 8 languages with RTL for ar/ur, a machine-translation notice and a stored language choice. | Implemented |
 | PHO-025 | The app shall refuse to run inside a frame. | Implemented (smoke frame check since 0.8.0) |
@@ -244,17 +244,17 @@ The implementing files and tests for every ID are in [TRACEABILITY.md](TRACEABIL
 
 ## Website and design system (WEB)
 
-10 requirements: 9 implemented, 1 partly, 0 planned.
+10 requirements: 7 implemented, 3 partly, 0 planned.
 
 | ID | Requirement | Status |
 |---|---|---|
 | WEB-001 | The site shall make no third-party requests (self-hosted fonts and icons, CSP meta). | Implemented |
 | WEB-002 | The site shall have no sideways scrolling at 5 widths and shall pass axe-core in light and dark. | Implemented |
 | WEB-003 | The mobile menu shall open and close by button and Escape, with `aria-expanded`. | Implemented |
-| WEB-004 | The tool walk-through shall autoplay only when on screen and not under reduced-motion, with Pause and keyboard tab navigation. | Implemented (doc gap F11) |
+| WEB-004 | The tool walk-through shall autoplay only when on screen and not under reduced-motion, with Pause and keyboard tab navigation. | Partly (check.ts covers Pause only; on-screen autoplay and reduced-motion are not checked) |
 | WEB-005 | The language-screenshot picker shall default to the browser language and store nothing. | Partly (no automated check found) |
 | WEB-006 | The build shall copy only images that are used, and inline only the icons that are used (failing on an unknown icon). | Implemented |
-| WEB-007 | The site shall link to the live apps and to each tool's source and releases. | Implemented |
+| WEB-007 | The site shall link to the live apps and to each tool's source and releases. | Partly (links are not checked automatically) |
 | WEB-008 | The site shall publish benchmark miss rates with the engine version. | Implemented |
 | WEB-009 | Shared colour tokens shall be byte-identical in every app (SHA-256 lock), and every `@pair` shall meet WCAG contrast in both schemes. | Implemented |
 | WEB-010 | The site shall be deployed only from `main` when `site/` changes. | Implemented (workflow not read in detail) |
@@ -295,7 +295,7 @@ The implementing files and tests for every ID are in [TRACEABILITY.md](TRACEABIL
 | AGT-028 | Session hooks shall not let a repository relocate SafetyCatch's own home or system folder. | Implemented (fixed in 0.16.0 (any value the project settings name is refused, GRD-F3)) |
 | AGT-029 | `hook print-config` shall print (never write) the settings snippet for all three hooks, with `onFailure: block` unless `--compat`. | Implemented |
 | AGT-030 | `safetycatch-agent mcp` shall serve check_url, check_command and check_text_for_secrets as read-only tools over stdio in both MCP protocol eras, with request size caps. | Implemented |
-| AGT-031 | `rules [--json]` shall list all 101 rules with severity, explanation and fix. | Implemented |
+| AGT-031 | `rules [--json]` shall list every rule in the catalog with severity, explanation and fix. | Implemented (rule count is read from the catalog by the Docs workflow, not written here) |
 | AGT-032 | The tool shall make no network requests (apart from servers started by `--probe`) and print only home- or project-relative paths. | Partly (no test) |
 | AGT-033 | The hook shall load the engine and the 5.6 MB package list only when needed, to keep per-call latency low. | Implemented |
 | AGT-034 | Release builds shall be made with the exact engine version in engine.lock.json. | Implemented |

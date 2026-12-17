@@ -18,7 +18,9 @@ Rules for anyone changing the SafetyCatch suite repository, including AI coding 
 ```bash
 node scripts/check-links.ts             # relative links exist and stay inside the repository
 node scripts/render-traceability.ts     # regenerate FUNCTIONAL-REQUIREMENTS.md and TRACEABILITY.md from traceability.json
-node scripts/check-traceability.ts      # every requirement names existing files and an automated check
+node scripts/check-traceability.ts      # files exist, named identifiers are in them, tests mention the requirement
+node scripts/check-counts.ts            # numbers the suite states about a tool (AI-agent guard rule count) match the tool
+node scripts/capture-demo-screens.ts    # real screenshots of the published apps into docs/14-demo-screens (one browser at a time)
 node design/check-contrast.ts           # every @pair in the tokens file meets its contrast target, light and dark
 node design/sync-tokens.ts --check      # the apps' token copies equal the source
 cd site && node scripts/build.ts && node scripts/check.ts   # website build + headless Chrome checks (axe, CSP, contrast, overlap, drift)
@@ -37,11 +39,12 @@ powershell -ExecutionPolicy Bypass -File .\scripts\check-all.ps1   # build and c
 8. **Engine changes** follow the benchmark protocol: tune on the dev split; run the full dev benchmark after the last edit; freeze (commit + `node bench/freeze-hash.ts`); run test and held-out once; record results in BENCHMARKS.md ([ADR 0010](docs/16-architecture-decisions/0010-benchmark-protocol.md)). Never change the engine while a consumer's tests run: consumers link to it live.
 9. **Design tokens.** Change colours only in `design/safetycatch-tokens.css`, add an `@pair` line for each new colour, run the contrast check, then `node design/sync-tokens.ts --write`, then release each app.
 10. **Low-memory machine.** One browser smoke test at a time; rerun a failed smoke test alone before believing it.
+11. **Browser for smoke tests.** The smoke scripts find Chrome or Edge themselves. To choose one, set `BROWSER` to the full path of the program, for example `BROWSER="C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"`; a bare name such as `edge` is not looked up.
 
 ## When you change behaviour
 
 - Update the tool's CHANGELOG, README (including Limitations), THREAT_MODEL and docs where the behaviour is described.
-- Update the requirement rows in [traceability.json](docs/01-software-requirements/traceability.json) (statement, status, implementing files, tests), then run `render-traceability.ts` and `check-traceability.ts`. New requirements get the next free ID with the tool's prefix.
+- Update the requirement rows in [traceability.json](docs/01-software-requirements/traceability.json) (statement, status, implementing files, tests), then run `render-traceability.ts` and `check-traceability.ts`. Name the files where the code really is (an engine analyzer is in `src/analyzers/`, its rule data in `src/rules/`). A named test file must mention the requirement; when its wording does not name an identifier or rule ID of the row, add the test's own words to `testKeywords`. Never list a test that does not exercise the requirement: mark the row Partly instead. New requirements get the next free ID with the tool's prefix.
 - Update the affected diagram in [docs/15-diagrams-and-workflows](docs/15-diagrams-and-workflows/README.md) in the same change.
 - Record a significant design choice as an ADR.
 - Say what was verified and what was not (real phone, Firefox, live agents).

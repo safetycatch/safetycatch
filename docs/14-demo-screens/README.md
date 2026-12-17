@@ -57,4 +57,4 @@ Captured on 17 December 2026 from the **published** copies on GitHub Pages, in h
 
 ## How to take them again
 
-Run a capture script that uses `site/scripts/chrome.ts` (`Browser.launch`, `page.viewport`, `goto`, `waitFor`, `screenshot('webp', 80)`) against the published addresses, one browser at a time, and update the date and versions above. Never replace a screenshot with a drawing or mockup.
+Run `node scripts/capture-demo-screens.ts` (it uses `site/scripts/chrome.ts` against the published addresses and writes into this folder), one browser at a time, then update the date and versions above. Never replace a screenshot with a drawing or mockup.

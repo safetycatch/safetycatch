@@ -188,7 +188,7 @@ What each tool stores, where, for how long and how to delete it is listed in [06
 | Method | Used for | Where |
 |---|---|---|
 | Unit tests (`node --test`) | Every functional requirement marked implemented, unless another automated check covers it | each repo's `test/` |
-| Rule cases and golden outputs | Every engine rule has a positive and a negative case; ~1,500 verdict hashes pinned | engine `test/rule-cases.ts`, `test/golden/` |
+| Rule cases and golden outputs | Every engine rule has a positive and a negative case; the verdicts of 2,327 inputs pinned | engine `test/rule-cases.ts`, `test/golden/` |
 | Real-browser smoke tests | Extension, scam checker, photo privacy, takedown kit, website | `scripts/smoke*.ts`, `site/scripts/check.ts` |
 | Public benchmark | Engine accuracy and false alarms | engine `bench/`, BENCHMARKS.md |
 | Performance tests | NFR-PERF | each repo's `docs/PERFORMANCE.md` |

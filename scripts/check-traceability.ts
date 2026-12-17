@@ -6,7 +6,10 @@
 //   node scripts/check-traceability.ts --ci       also fail when a PUBLIC repository is not checked out
 // Checks: unique IDs; ID prefix matches the repository; valid status; an implemented requirement
 // names a test file or another automated check; every named file or folder exists in its
-// repository; the generated Markdown files are up to date. Exit code 1 on any error.
+// repository; the identifiers a row names occur in its implementation files, line references
+// stay inside the file, and every named test file mentions the requirement
+// (scripts/traceability-content.ts); the generated Markdown files are up to date.
+// Exit code 1 on any error.
 
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -14,6 +17,7 @@ import {
   load, prefixOf, PREFIX_REPO, PRIVATE_REPOS, PUBLIC_REPOS, renderFunctional, renderTraceability,
   repoDir, REQ_DIR, type Requirement,
 } from './traceability-lib.ts';
+import { checkContent } from './traceability-content.ts';
 
 const ci = process.argv.includes('--ci');
 const reqs = load();
@@ -54,6 +58,7 @@ const checkFile = (r: Requirement, rel: string, kind: string): void => {
 for (const r of reqs) {
   for (const f of r.implementationFiles) checkFile(r, f, 'implementation file');
   for (const f of r.testFiles) checkFile(r, f, 'test file');
+  if (present.get(r.repo)) errors.push(...checkContent(r, repoDir(r.repo)));
 }
 
 const fresh: [string, string][] = [

@@ -125,7 +125,9 @@
    "status": "implemented",
    "implementedIn": "`main.ts afterFirstPaint`, `Checker.warm`, `protocol.warmEngine`",
    "implementationFiles": [
-    "src/app/main.ts"
+    "src/app/main.ts",
+    "src/app/worker.ts",
+    "src/lib/protocol.ts"
    ],
    "verifiedBy": "smoke \"the detection engine starts only after the first screen is painted\"",
    "testFiles": [
@@ -284,7 +286,12 @@
    "status": "implemented",
    "implementedIn": "`scanner.scanPicture`; `still-plan.ts planStillAttempts`; `qr-decode.decodeStillPixels`; `protocol.pickRiskiest`",
    "implementationFiles": [
-    "src/lib/still-plan.ts"
+    "src/lib/still-plan.ts",
+    "src/app/main.ts",
+    "src/app/scanner.ts",
+    "src/app/views/scan.ts",
+    "src/lib/protocol.ts",
+    "src/lib/qr-decode.ts"
    ],
    "verifiedBy": "qr-decode.test.ts; smoke \"picture with two codes: the riskiest is shown and the count is mentioned\"",
    "testFiles": [
@@ -303,7 +310,9 @@
    "status": "implemented",
    "implementedIn": "`lib/qr-view.ts describePayload`, `parseWifi`; `check.checkQr`",
    "implementationFiles": [
-    "src/lib/qr-view.ts"
+    "src/lib/qr-view.ts",
+    "src/lib/check.ts",
+    "src/lib/protocol.ts"
    ],
    "verifiedBy": "qr.test.ts; smoke \"device-link code: critical, says what it does\", \"payment code names who gets paid\"",
    "testFiles": [
@@ -375,8 +384,11 @@
    "repo": "safetycatch-scam-checker",
    "requirement": "The app shall never open device-link codes, wallet/authenticator links or unknown schemes, and shall say so.",
    "status": "implemented",
-   "implementedIn": "`qr-view` (`neverOpen`); `openActionFor(never)`",
-   "implementationFiles": [],
+   "implementedIn": "`lib/qr-view.ts` (`neverOpen`); `lib/open-policy.ts openActionFor` (never)",
+   "implementationFiles": [
+    "src/lib/qr-view.ts",
+    "src/lib/open-policy.ts"
+   ],
    "verifiedBy": "qr.test.ts; smoke \"device-link code: no way to open it from here\"",
    "testFiles": [
     "scripts/smoke.ts",
@@ -513,8 +525,7 @@
    ],
    "verifiedBy": "help-0.6.test.ts; smoke \"suspicious-call guide…\"",
    "testFiles": [
-    "scripts/smoke.ts",
-    "test/help-0.6.test.ts"
+    "scripts/smoke.ts"
    ],
    "verification": [
     "test"
@@ -539,7 +550,11 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "README; CHANGELOG 0.8.0"
+   "documentedIn": "README; CHANGELOG 0.8.0",
+   "testKeywords": [
+    "the help page lists the step",
+    "someone you know"
+   ]
   },
   {
    "id": "SCM-029",
@@ -651,7 +666,8 @@
    "implementedIn": "`lib/i18n/*`, `app/locales.ts loadCatalog`, `lib/bidi.ts splitLtrRuns`, `main.applyLocale`",
    "implementationFiles": [
     "src/app/locales.ts",
-    "src/lib/bidi.ts"
+    "src/lib/bidi.ts",
+    "src/app/main.ts"
    ],
    "verifiedBy": "i18n.test.ts, round4-0.8.test.ts; smoke \"interface is translated…\", \"Arabic: the phone number keeps its digit groups…\"",
    "testFiles": [
@@ -690,7 +706,8 @@
    "statusNote": "README Limitations: update path not tested",
    "implementedIn": "`sw.ts install/activate`; `sw-logic.freshRequests/staleCaches`; `main.registerServiceWorker`",
    "implementationFiles": [
-    "src/app/sw.ts"
+    "src/app/sw.ts",
+    "src/app/main.ts"
    ],
    "verifiedBy": "share-sw.test.ts; smoke \"service worker installed and offline copy stored\"",
    "testFiles": [
@@ -752,13 +769,12 @@
    "implementationFiles": [
     "src/app/main.ts"
    ],
-   "verifiedBy": "none in Node; not in smoke (unverified)",
+   "verifiedBy": "smoke.ts: \"inside a frame the app shows only\" (published copy, script check) and \"refused by the frame-ancestors header\" (local server)",
    "testFiles": [
     "scripts/smoke.ts"
    ],
    "verification": [
-    "test",
-    "none"
+    "test"
    ],
    "documentedIn": "ARCHITECTURE; DEPLOY"
   },
@@ -798,7 +814,11 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "README; design/README"
+   "documentedIn": "README; design/README",
+   "testKeywords": [
+    "colour contrast (wcag aa)",
+    "maps its colours onto it"
+   ]
   },
   {
    "id": "SCM-042",
@@ -855,7 +875,10 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "README Limitations"
+   "documentedIn": "README Limitations",
+   "testKeywords": [
+    "guaranteed safe"
+   ]
   },
   {
    "id": "SCM-045",
@@ -896,14 +919,13 @@
    "repo": "safetycatch-photo-privacy",
    "requirement": "The tool shall detect the format from magic bytes, never from the file name.",
    "status": "implemented",
-   "implementedIn": "`lib/format.ts detectFormat`; `video.ts detectVideo`",
+   "implementedIn": "`lib/format.ts detectFormat`; `lib/video.ts detectVideo`",
    "implementationFiles": [
     "src/lib/format.ts",
-    "test/helpers/video.ts"
+    "src/lib/video.ts"
    ],
    "verifiedBy": "formats.test.ts, parsers.test.ts",
    "testFiles": [
-    "test/formats.test.ts",
     "test/parsers.test.ts"
    ],
    "verification": [
@@ -921,7 +943,8 @@
     "src/lib/inspect.ts",
     "src/lib/collect.ts",
     "src/lib/findings.ts",
-    "src/lib/messages.ts"
+    "src/lib/messages.ts",
+    "src/app/photo-card.ts"
    ],
    "verifiedBy": "inspect.test.ts, formats.test.ts, audit-0.5.test.ts; smoke \"explains the location in plain language\"",
    "testFiles": [
@@ -1011,7 +1034,10 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "README HEIC; ARCHITECTURE"
+   "documentedIn": "README HEIC; ARCHITECTURE",
+   "testKeywords": [
+    "without moving or changing the picture"
+   ]
   },
   {
    "id": "PHO-008",
@@ -1058,7 +1084,8 @@
    "status": "implemented",
    "implementedIn": "`lib/video.ts inspectVideo/stripVideo/verifyVideo`; `photo-card.videoCard`",
    "implementationFiles": [
-    "src/lib/video.ts"
+    "src/lib/video.ts",
+    "src/app/photo-card.ts"
    ],
    "verifiedBy": "video.test.ts, video-allowlist-0.4.test.ts; smoke \"video clean verifies\", \"names the boxes players do not read\"",
    "testFiles": [
@@ -1118,7 +1145,10 @@
    "statusNote": "fixed in 0.8.0 (`coverBoxes`, APP-F12)",
    "implementedIn": "`editor.getBoxes` (`solid: b.auto`); `image-io.renderClean` (`b.solid ? 'fill'`)",
    "implementationFiles": [
-    "src/lib/redact.ts"
+    "src/lib/redact.ts",
+    "src/app/editor.ts",
+    "src/app/photo-card.ts",
+    "src/app/image-io.ts"
    ],
    "verifiedBy": "**no test** (F12)",
    "testFiles": [
@@ -1291,17 +1321,15 @@
    "repo": "safetycatch-photo-privacy",
    "requirement": "The app shall save by download, or share by the Web Share API when files can be shared.",
    "status": "partly",
-   "statusNote": "test gap",
+   "statusNote": "browser-only; no automated check of download or Web Share",
    "implementedIn": "`app/share.ts saveBlob/canShareFile/shareFile`",
    "implementationFiles": [
     "src/app/share.ts"
    ],
    "verifiedBy": "none (browser-only; not in smoke)",
-   "testFiles": [
-    "scripts/smoke-browser.ts"
-   ],
+   "testFiles": [],
    "verification": [
-    "test"
+    "none"
    ],
    "documentedIn": "README step 5"
   },
@@ -1314,8 +1342,7 @@
    "implementationFiles": [],
    "verifiedBy": "smoke \"reminds that the picture itself can still show the place\"; app-logic.test.ts",
    "testFiles": [
-    "scripts/smoke-browser.ts",
-    "test/app-logic.test.ts"
+    "scripts/smoke-browser.ts"
    ],
    "verification": [
     "test"
@@ -1348,18 +1375,18 @@
    "requirement": "The app shall refuse to run inside a frame.",
    "status": "implemented",
    "statusNote": "smoke frame check since 0.8.0",
-   "implementedIn": "`main.ts boot`",
+   "implementedIn": "`app/main.ts boot` (top !== self); `frame-ancestors` in the local server header",
    "implementationFiles": [
-    "src/cli/main.ts"
+    "src/app/main.ts"
    ],
-   "verifiedBy": "not tested",
+   "verifiedBy": "smoke-browser.ts: \"inside a frame the app shows only\" (published copy, script check) and \"refused by the frame-ancestors header\" (local server)",
    "testFiles": [
     "scripts/smoke-browser.ts"
    ],
    "verification": [
     "test"
    ],
-   "documentedIn": "main.ts comment"
+   "documentedIn": "main.ts comment; THREAT_MODEL"
   },
   {
    "id": "PHO-026",
@@ -1369,7 +1396,7 @@
    "statusNote": "test gap",
    "implementedIn": "`main.ts showUpdateNote/registerServiceWorker`",
    "implementationFiles": [
-    "src/cli/main.ts"
+    "src/app/main.ts"
    ],
    "verifiedBy": "not tested",
    "testFiles": [],
@@ -1480,7 +1507,11 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "site/README.md; design/README.md"
+   "documentedIn": "site/README.md; design/README.md",
+   "testKeywords": [
+    "no sideways scrolling",
+    "axe-core"
+   ]
   },
   {
    "id": "WEB-003",
@@ -1498,19 +1529,22 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "site/README.md"
+   "documentedIn": "site/README.md",
+   "testKeywords": [
+    "mobile menu opens"
+   ]
   },
   {
    "id": "WEB-004",
    "repo": "safetycatch",
    "requirement": "The tool walk-through shall autoplay only when on screen and not under reduced-motion, with Pause and keyboard tab navigation.",
-   "status": "implemented",
-   "statusNote": "doc gap F11",
+   "status": "partly",
+   "statusNote": "check.ts covers Pause only; on-screen autoplay and reduced-motion are not checked",
    "implementedIn": "`main.js` (demo block)",
    "implementationFiles": [
     "site/src/main.js"
    ],
-   "verifiedBy": "not covered by check.ts (unverified)",
+   "verifiedBy": "check.ts: Pause stops every endless animation (WCAG 2.2.2); autoplay-on-screen and reduced-motion unverified",
    "testFiles": [
     "site/scripts/check.ts"
    ],
@@ -1518,7 +1552,10 @@
     "test",
     "none"
    ],
-   "documentedIn": "not documented in site/README"
+   "documentedIn": "not documented in site/README",
+   "testKeywords": [
+    "demo__play"
+   ]
   },
   {
    "id": "WEB-005",
@@ -1557,19 +1594,18 @@
    "id": "WEB-007",
    "repo": "safetycatch",
    "requirement": "The site shall link to the live apps and to each tool's source and releases.",
-   "status": "implemented",
+   "status": "partly",
    "implementedIn": "`index.html`",
    "implementationFiles": [
     "site/src/index.html"
    ],
-   "verifiedBy": "`check.ts` (links)",
-   "testFiles": [
-    "site/scripts/check.ts"
-   ],
+   "verifiedBy": "no automated check of the app, source and release links (check.ts only checks that in-page links have targets)",
+   "testFiles": [],
    "verification": [
-    "test"
+    "none"
    ],
-   "documentedIn": "site/README.md"
+   "documentedIn": "site/README.md",
+   "statusNote": "links are not checked automatically"
   },
   {
    "id": "WEB-008",
@@ -1697,7 +1733,11 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "README \"Scoring\""
+   "documentedIn": "README \"Scoring\"",
+   "testKeywords": [
+    "level, score",
+    "noisy-or"
+   ]
   },
   {
    "id": "ENG-GEN-05",
@@ -1717,7 +1757,12 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "README \"Scoring\" 2; docs/RULES.md"
+   "documentedIn": "README \"Scoring\" 2; docs/RULES.md",
+   "testKeywords": [
+    "combo rules only reference known tags",
+    "'cmd.combo.",
+    "rule ids"
+   ]
   },
   {
    "id": "ENG-GEN-06",
@@ -1727,6 +1772,9 @@
    "statusNote": "fixed in 0.1.36 (score clamped to the capped band)",
    "implementedIn": "`url.ts:326`, `command.ts:652`, `page.ts:100-110`, `verdict.ts` `capLevel`/`build`",
    "implementationFiles": [
+    "src/analyzers/url.ts",
+    "src/analyzers/command.ts",
+    "src/analyzers/page.ts",
     "src/rules/url.ts",
     "src/rules/command.ts",
     "src/rules/page.ts",
@@ -1748,20 +1796,23 @@
    "id": "ENG-GEN-07",
    "repo": "safetycatch-engine",
    "requirement": "Verdicts shall hold at most 50 findings sorted most severe first and at most 4 advice lines.",
-   "status": "implemented",
+   "status": "partly",
    "implementedIn": "`verdict.ts` `MAX_FINDINGS`, `MAX_ADVICE`, `build`",
    "implementationFiles": [
     "src/core/verdict.ts"
    ],
-   "verifiedBy": "analyzers.test.ts; golden",
+   "verifiedBy": "api.test.ts (advice at most 4); the 50-finding cap and the ordering are covered only indirectly by the golden file",
    "testFiles": [
-    "test/golden.test.ts",
-    "test/analyzers.test.ts"
+    "test/api.test.ts"
    ],
    "verification": [
     "test"
    ],
-   "documentedIn": "README API reference"
+   "documentedIn": "README API reference",
+   "testKeywords": [
+    "advice.length <= 4"
+   ],
+   "statusNote": "the 50-finding cap has no dedicated test"
   },
   {
    "id": "ENG-GEN-08",
@@ -1770,6 +1821,7 @@
    "status": "implemented",
    "implementedIn": "`core/text.ts` `safeEvidence`; `verdict.ts` `sanitizeParams`; `secrets.ts` `mask`",
    "implementationFiles": [
+    "src/analyzers/secrets.ts",
     "src/core/text.ts",
     "src/core/verdict.ts",
     "src/rules/secrets.ts"
@@ -1809,21 +1861,25 @@
    "id": "ENG-GEN-10",
    "repo": "safetycatch-engine",
    "requirement": "Nested analyses shall be depth-limited (URL 2, command 2 layers and 5 payloads, message 2).",
-   "status": "implemented",
+   "status": "partly",
    "implementedIn": "`url.ts` `MAX_DEPTH`; `command.ts:16-17`; `message.ts` depth",
    "implementationFiles": [
+    "src/analyzers/url.ts",
+    "src/analyzers/command.ts",
+    "src/analyzers/message.ts",
     "src/rules/url.ts",
     "src/rules/command.ts",
     "src/rules/message.ts"
    ],
-   "verifiedBy": "robustness.test.ts",
+   "verifiedBy": "analyzers.test.ts \"decodes nested payloads only to a limited depth\" (command); URL and message depth have no dedicated test",
    "testFiles": [
-    "test/robustness.test.ts"
+    "test/analyzers.test.ts"
    ],
    "verification": [
     "test"
    ],
-   "documentedIn": "THREAT_MODEL; ARCHITECTURE"
+   "documentedIn": "THREAT_MODEL; ARCHITECTURE",
+   "statusNote": "command depth tested; URL and message depth limits untested"
   },
   {
    "id": "ENG-GEN-11",
@@ -1840,7 +1896,11 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "README \"Golden outputs\""
+   "documentedIn": "README \"Golden outputs\"",
+   "testKeywords": [
+    "every verdict matches",
+    "determinism"
+   ]
   },
   {
    "id": "ENG-GEN-12",
@@ -1897,7 +1957,10 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "README table (says `0.1.0`, see F-11)"
+   "documentedIn": "README table (says `0.1.0`, see F-11)",
+   "testKeywords": [
+    "engine_version matches package.json"
+   ]
   },
   {
    "id": "ENG-URL-01",
@@ -1906,6 +1969,7 @@
    "status": "implemented",
    "implementedIn": "`url.ts` `analyzeUrlInternal` 208-247",
    "implementationFiles": [
+    "src/analyzers/url.ts",
     "src/rules/url.ts"
    ],
    "verifiedBy": "rule cases (`url.scheme.*`); analyzers.test.ts",
@@ -1926,6 +1990,7 @@
    "status": "implemented",
    "implementedIn": "`url.ts:283-290`; `core/domain.ts` `hostInfo`",
    "implementationFiles": [
+    "src/analyzers/url.ts",
     "src/rules/url.ts",
     "src/core/domain.ts"
    ],
@@ -1947,6 +2012,7 @@
    "status": "implemented",
    "implementedIn": "`url.ts:197-198, 266-274`",
    "implementationFiles": [
+    "src/analyzers/url.ts",
     "src/rules/url.ts"
    ],
    "verifiedBy": "rule cases",
@@ -1966,6 +2032,7 @@
    "status": "implemented",
    "implementedIn": "`url.ts` `checkIdn`; `core/confusables.ts`; `core/punycode.ts`",
    "implementationFiles": [
+    "src/analyzers/url.ts",
     "src/rules/url.ts",
     "src/core/confusables.ts",
     "src/core/punycode.ts"
@@ -1988,6 +2055,7 @@
    "status": "implemented",
    "implementedIn": "`url.ts` `checkBrands`; `core/distance.ts` `classifyTyposquat`; `core/brand-match.ts`",
    "implementationFiles": [
+    "src/analyzers/url.ts",
     "src/rules/url.ts",
     "src/core/distance.ts",
     "src/core/brand-match.ts"
@@ -2002,7 +2070,10 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "README; docs/RULES.md"
+   "documentedIn": "README; docs/RULES.md",
+   "testKeywords": [
+    "attack corpus is flagged"
+   ]
   },
   {
    "id": "ENG-URL-06",
@@ -2011,6 +2082,7 @@
    "status": "implemented",
    "implementedIn": "`url.ts` `checkStructure`; `rules/platforms.ts`",
    "implementationFiles": [
+    "src/analyzers/url.ts",
     "src/rules/url.ts",
     "src/rules/platforms.ts"
    ],
@@ -2031,6 +2103,7 @@
    "status": "implemented",
    "implementedIn": "`url.ts` `checkRedirects`, `embeddedUrl`, `schemelessTarget`, `decodeBingTarget`, `decodeProofpointV2`",
    "implementationFiles": [
+    "src/analyzers/url.ts",
     "src/rules/url.ts"
    ],
    "verifiedBy": "rule cases; research-0.1.18",
@@ -2051,6 +2124,7 @@
    "status": "implemented",
    "implementedIn": "`url.ts:292-305`, `ipfsContentId`; `brand-match.ts` `platformOf`",
    "implementationFiles": [
+    "src/analyzers/url.ts",
     "src/rules/url.ts",
     "src/core/brand-match.ts"
    ],
@@ -2072,6 +2146,8 @@
    "status": "implemented",
    "implementedIn": "`url.ts:307-315`; `rules/auth.ts` `IDP_PATH_SIGNATURES`",
    "implementationFiles": [
+    "src/analyzers/url.ts",
+    "src/analyzers/auth.ts",
     "src/rules/url.ts",
     "src/rules/auth.ts"
    ],
@@ -2092,6 +2168,7 @@
    "status": "implemented",
    "implementedIn": "`url.ts` `injectedSupportNumber`",
    "implementationFiles": [
+    "src/analyzers/url.ts",
     "src/rules/url.ts"
    ],
    "verifiedBy": "research-0.1.20",
@@ -2110,6 +2187,7 @@
    "status": "implemented",
    "implementedIn": "`url.ts` `emailInLink`, `EXECUTABLE_EXT_RE`",
    "implementationFiles": [
+    "src/analyzers/url.ts",
     "src/rules/url.ts"
    ],
    "verifiedBy": "rule cases",
@@ -2129,6 +2207,7 @@
    "status": "implemented",
    "implementedIn": "`url.ts` `checkPasswordContext`",
    "implementationFiles": [
+    "src/analyzers/url.ts",
     "src/rules/url.ts"
    ],
    "verifiedBy": "analyzers.test.ts; rule cases",
@@ -2184,6 +2263,7 @@
    "status": "implemented",
    "implementedIn": "`rules/command.ts`; `command.ts` `deobfuscateCommand`",
    "implementationFiles": [
+    "src/analyzers/command.ts",
     "src/rules/command.ts"
    ],
    "verifiedBy": "rule cases; round4 engine-5; research-0.1.32/0.1.33",
@@ -2244,6 +2324,7 @@
    "status": "implemented",
    "implementedIn": "`rules/command.ts`; `command.ts` `decodedVariableEval`, `remoteNameRun`",
    "implementationFiles": [
+    "src/analyzers/command.ts",
     "src/rules/command.ts"
    ],
    "verifiedBy": "rule cases; research-0.1.31/0.1.32; round4 engine-3",
@@ -2284,6 +2365,7 @@
    "statusNote": "fixed in 0.1.36 (an overflowing command is never \"all known installers\")",
    "implementedIn": "`command.ts` `knownInstallerFor`, `isLiteralDownloadArg`, `unlistedInstallerHost`, `lookalikeInstallerTool`",
    "implementationFiles": [
+    "src/analyzers/command.ts",
     "src/rules/command.ts"
    ],
    "verifiedBy": "research-0.1.31/0.1.32; bench legit-installers*.json",
@@ -2445,7 +2527,6 @@
    ],
    "verifiedBy": "research-0.1.32; round4 engine-4",
    "testFiles": [
-    "test/research-0.1.32.test.ts",
     "test/limits-0.1.36.test.ts"
    ],
    "verification": [
@@ -2460,6 +2541,7 @@
    "status": "implemented",
    "implementedIn": "`auth.ts` `analyzeAuthInternal`, `matchDevice`",
    "implementationFiles": [
+    "src/analyzers/auth.ts",
     "src/rules/auth.ts"
    ],
    "verifiedBy": "rule cases; fixes-0.1.1 (issue 3)",
@@ -2499,11 +2581,11 @@
    "status": "implemented",
    "implementedIn": "`auth.ts` `matchAuthEndpoint`",
    "implementationFiles": [
+    "src/analyzers/auth.ts",
     "src/rules/auth.ts"
    ],
    "verifiedBy": "api.test.ts / fixes-0.1.1 (exports)",
    "testFiles": [
-    "test/api.test.ts",
     "test/fixes-0.1.1.test.ts"
    ],
    "verification": [
@@ -2518,6 +2600,7 @@
    "status": "implemented",
    "implementedIn": "`qr.ts` `analyzeQrInternal`",
    "implementationFiles": [
+    "src/analyzers/qr.ts",
     "src/rules/qr.ts"
    ],
    "verifiedBy": "rule cases",
@@ -2537,6 +2620,7 @@
    "status": "implemented",
    "implementedIn": "`qr.ts` `parseWifi`",
    "implementationFiles": [
+    "src/analyzers/qr.ts",
     "src/rules/qr.ts"
    ],
    "verifiedBy": "rule cases",
@@ -2556,6 +2640,7 @@
    "status": "implemented",
    "implementedIn": "`qr.ts` upi case, `lowerKeys`",
    "implementationFiles": [
+    "src/analyzers/qr.ts",
     "src/rules/qr.ts"
    ],
    "verifiedBy": "round4 engine-8; upi-payee-0.1.35.test.ts",
@@ -2612,6 +2697,7 @@
    "status": "implemented",
    "implementedIn": "`qr.ts:356-456`",
    "implementationFiles": [
+    "src/analyzers/qr.ts",
     "src/rules/qr.ts"
    ],
    "verifiedBy": "fixes-0.1.1 (issue 2)",
@@ -2630,6 +2716,7 @@
    "status": "implemented",
    "implementedIn": "`secrets.ts` `scanSecretsInternal`, `validate`; `rules/secrets.ts`",
    "implementationFiles": [
+    "src/analyzers/secrets.ts",
     "src/rules/secrets.ts"
    ],
    "verifiedBy": "rule cases; fixes-0.1.1 (issue 9); bench creddata",
@@ -2651,6 +2738,7 @@
    "status": "implemented",
    "implementedIn": "`secrets.ts` `luhnValid`, `ibanValid`, `verhoeffValid`, `findSeedPhrase`",
    "implementationFiles": [
+    "src/analyzers/secrets.ts",
     "src/rules/secrets.ts"
    ],
    "verifiedBy": "core.test.ts (\"validators\"); rule cases",
@@ -2672,6 +2760,7 @@
    "statusNote": "fixed in 0.1.36 (every match within work bounds; meta.redactionCapped)",
    "implementedIn": "`secrets.ts:397-406`",
    "implementationFiles": [
+    "src/analyzers/secrets.ts",
     "src/rules/secrets.ts"
    ],
    "verifiedBy": "fixes-0.1.1 (redactMinSeverity, JSON)",
@@ -2682,7 +2771,10 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "README; THREAT_MODEL"
+   "documentedIn": "README; THREAT_MODEL",
+   "testKeywords": [
+    "are redacted"
+   ]
   },
   {
    "id": "ENG-DL-01",
@@ -2691,6 +2783,7 @@
    "status": "implemented",
    "implementedIn": "`download.ts` `analyzeDownloadInternal` 84-115",
    "implementationFiles": [
+    "src/analyzers/download.ts",
     "src/rules/download.ts"
    ],
    "verifiedBy": "rule cases",
@@ -2711,6 +2804,7 @@
    "statusNote": "fixed in 0.1.36 (the file address decides, not the referrer or page)",
    "implementedIn": "`download.ts:150-166`; `rules/download.ts` SOFTWARE (56)",
    "implementationFiles": [
+    "src/analyzers/download.ts",
     "src/rules/download.ts"
    ],
    "verifiedBy": "rule cases",
@@ -2731,6 +2825,7 @@
    "status": "implemented",
    "implementedIn": "`download.ts:117-172`",
    "implementationFiles": [
+    "src/analyzers/download.ts",
     "src/rules/download.ts"
    ],
    "verifiedBy": "rule cases",
@@ -2782,7 +2877,10 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "README (\"Every link\")"
+   "documentedIn": "README (\"Every link\")",
+   "testKeywords": [
+    "sign-in links inside messages"
+   ]
   },
   {
    "id": "ENG-MSG-03",
@@ -2796,8 +2894,7 @@
    "verifiedBy": "rule cases; research-0.1.18",
    "testFiles": [
     "test/rules.test.ts",
-    "test/rule-cases.ts",
-    "test/research-0.1.18.test.ts"
+    "test/rule-cases.ts"
    ],
    "verification": [
     "test"
@@ -2913,7 +3010,10 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "README"
+   "documentedIn": "README",
+   "testKeywords": [
+    "levellabel("
+   ]
   },
   {
    "id": "ENG-CAT-01",
@@ -2951,7 +3051,10 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "docs/RULES.md"
+   "documentedIn": "docs/RULES.md",
+   "testKeywords": [
+    "neg:"
+   ]
   },
   {
    "id": "ENG-API-01",
@@ -2971,7 +3074,12 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "README"
+   "documentedIn": "README",
+   "testKeywords": [
+    "exports documented helpers",
+    "registrabledomain(",
+    "extracturls finds app links"
+   ]
   },
   {
    "id": "ENG-CLI-01",
@@ -3116,7 +3224,9 @@
    "implementedIn": "`isolated.ts` `onCopyCapture` :524, `onCopyBubble` :558, `settleCopy` :517; `src/shared/copytrack.ts`; `decidePaste` :38",
    "implementationFiles": [
     "src/content/isolated.ts",
-    "src/shared/copytrack.ts"
+    "src/shared/copytrack.ts",
+    "src/background/core.ts",
+    "src/shared/decisions.ts"
    ],
    "verifiedBy": "`test/core.test.ts`, `test/decisions.test.ts`; smoke \"paste guard\" (six techniques, :723), \"benign copy\" :839",
    "testFiles": [
@@ -3208,7 +3318,10 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "docs/ARCHITECTURE.md \"Failure\"; THREAT_MODEL \"Flood\" row"
+   "documentedIn": "docs/ARCHITECTURE.md \"Failure\"; THREAT_MODEL \"Flood\" row",
+   "testKeywords": [
+    "copied by the page is blocked"
+   ]
   },
   {
    "id": "EXT-009",
@@ -3244,7 +3357,6 @@
    "verifiedBy": "`test/hooks.test.ts`, `test/protocol.test.ts`, `test/audit-0.15.test.ts`",
    "testFiles": [
     "test/hooks.test.ts",
-    "test/protocol.test.ts",
     "test/audit-0.15.test.ts"
    ],
    "verification": [
@@ -3274,7 +3386,10 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "README (Device-code, App-approval rows)"
+   "documentedIn": "README (Device-code, App-approval rows)",
+   "testKeywords": [
+    "came from outside the browser"
+   ]
   },
   {
    "id": "EXT-012",
@@ -3337,7 +3452,11 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "README (Sign-in address paste row); THREAT_MODEL"
+   "documentedIn": "README (Sign-in address paste row); THREAT_MODEL",
+   "testKeywords": [
+    "consentfix: a sign-in address",
+    "localhost:8400/?code="
+   ]
   },
   {
    "id": "EXT-015",
@@ -3450,7 +3569,10 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "README (AI-chat row)"
+   "documentedIn": "README (AI-chat row)",
+   "testKeywords": [
+    "from an ai-chat paste"
+   ]
   },
   {
    "id": "EXT-020",
@@ -3470,7 +3592,10 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "README \"Using it\""
+   "documentedIn": "README \"Using it\"",
+   "testKeywords": [
+    "ai chat site list can be edited"
+   ]
   },
   {
    "id": "EXT-021",
@@ -3489,8 +3614,7 @@
    "testFiles": [
     "scripts/smoke.ts",
     "test/core.test.ts",
-    "test/protocol.test.ts",
-    "test/engine-0.1.31.test.ts"
+    "test/protocol.test.ts"
    ],
    "verification": [
     "test"
@@ -3595,8 +3719,7 @@
    ],
    "verifiedBy": "`test/design-0.12.test.ts` (source asserts); smoke :697, :700, \"warning that a page tries to freeze or cover\" :729",
    "testFiles": [
-    "scripts/smoke.ts",
-    "test/design-0.12.test.ts"
+    "scripts/smoke.ts"
    ],
    "verification": [
     "test"
@@ -3775,7 +3898,10 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "README \"Privacy\"; docs/PRIVACY.md"
+   "documentedIn": "README \"Privacy\"; docs/PRIVACY.md",
+   "testKeywords": [
+    "recent warnings"
+   ]
   },
   {
    "id": "EXT-035",
@@ -3982,20 +4108,18 @@
    "id": "EXT-045",
    "repo": "safetycatch-browser-extension",
    "requirement": "The service worker shall warm the page-text rules ahead of time when a tab opens a publish-anything platform.",
-   "status": "implemented",
+   "status": "partly",
    "implementedIn": "`core.ts` `warmPageRules` :162, `warmIfPlatform` :168",
    "implementationFiles": [
     "src/background/core.ts"
    ],
-   "verifiedBy": "`test/core.test.ts` (**unverified** which test)",
-   "testFiles": [
-    "test/core.test.ts"
-   ],
+   "verifiedBy": "no automated test (unverified)",
+   "testFiles": [],
    "verification": [
-    "test",
     "none"
    ],
-   "documentedIn": "docs/ARCHITECTURE.md \"Engine cold start\""
+   "documentedIn": "docs/ARCHITECTURE.md \"Engine cold start\"",
+   "statusNote": "code exists; no automated test exercises warmPageRules or warmIfPlatform"
   },
   {
    "id": "EXT-046",
@@ -4032,7 +4156,11 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "README \"Who it is for\", docs/SUPPORTED_AGENTS.md (generated)"
+   "documentedIn": "README \"Who it is for\", docs/SUPPORTED_AGENTS.md (generated)",
+   "testKeywords": [
+    "vs code settings in a project",
+    "in a project file is checked"
+   ]
   },
   {
    "id": "AGT-002",
@@ -4052,7 +4180,10 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "README \"Commands\", docs/RULES.md"
+   "documentedIn": "README \"Commands\", docs/RULES.md",
+   "testKeywords": [
+    "${c.rule} is reported"
+   ]
   },
   {
    "id": "AGT-003",
@@ -4105,13 +4236,15 @@
    ],
    "verifiedBy": "rules.test.ts, robustness.test.ts",
    "testFiles": [
-    "test/rules.test.ts",
-    "test/robustness.test.ts"
+    "test/rules.test.ts"
    ],
    "verification": [
     "test"
    ],
-   "documentedIn": "README \"Privacy\""
+   "documentedIn": "README \"Privacy\"",
+   "testKeywords": [
+    "${c.rule} is reported"
+   ]
   },
   {
    "id": "AGT-006",
@@ -4132,7 +4265,13 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "docs/RULES.md"
+   "documentedIn": "docs/RULES.md",
+   "testKeywords": [
+    "${c.rule} is reported",
+    "tool_permissions",
+    "perm.shell.allow-all",
+    "allow-all permission rules"
+   ]
   },
   {
    "id": "AGT-007",
@@ -4171,7 +4310,11 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "docs/RULES.md"
+   "documentedIn": "docs/RULES.md",
+   "testKeywords": [
+    "${c.rule} is reported",
+    "scripts bundled in a skill folder"
+   ]
   },
   {
    "id": "AGT-009",
@@ -4288,7 +4431,10 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "README \"Could not check\""
+   "documentedIn": "README \"Could not check\"",
+   "testKeywords": [
+    "deeper than the limit"
+   ]
   },
   {
    "id": "AGT-015",
@@ -4356,15 +4502,17 @@
    "implementationFiles": [
     "src/seal.ts"
    ],
-   "verifiedBy": "seal.test.ts (does not test an unsigned seal with a key)",
+   "verifiedBy": "seal.test.ts (keyed verify rejects an unsigned seal since 0.16.0)",
    "testFiles": [
-    "test/seal.test.ts",
-    "test/audit-0.16.test.ts"
+    "test/seal.test.ts"
    ],
    "verification": [
     "test"
    ],
-   "documentedIn": "README \"Keeping the seal honest\", THREAT_MODEL.md:63"
+   "documentedIn": "README \"Keeping the seal honest\", THREAT_MODEL.md:63",
+   "testKeywords": [
+    "unsigned"
+   ]
   },
   {
    "id": "AGT-019",
@@ -4384,7 +4532,10 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "README \"--probe runs your MCP server commands\""
+   "documentedIn": "README \"--probe runs your MCP server commands\"",
+   "testKeywords": [
+    "remote mcp server changed"
+   ]
   },
   {
    "id": "AGT-020",
@@ -4418,8 +4569,7 @@
    ],
    "verifiedBy": "hook.test.ts, robustness.test.ts",
    "testFiles": [
-    "test/hook.test.ts",
-    "test/robustness.test.ts"
+    "test/hook.test.ts"
    ],
    "verification": [
     "test"
@@ -4445,7 +4595,10 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "docs/HOOKS.md, README table"
+   "documentedIn": "docs/HOOKS.md, README table",
+   "testKeywords": [
+    "override the gate"
+   ]
   },
   {
    "id": "AGT-023",
@@ -4583,7 +4736,10 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "README \"Commands\", docs/HOOKS.md"
+   "documentedIn": "README \"Commands\", docs/HOOKS.md",
+   "testKeywords": [
+    "hook print-config"
+   ]
   },
   {
    "id": "AGT-030",
@@ -4606,7 +4762,7 @@
   {
    "id": "AGT-031",
    "repo": "safetycatch-mcp-guard",
-   "requirement": "`rules [--json]` shall list all 101 rules with severity, explanation and fix.",
+   "requirement": "`rules [--json]` shall list every rule in the catalog with severity, explanation and fix.",
    "status": "implemented",
    "implementedIn": "cli.ts; rules/catalog.ts `RULES`",
    "implementationFiles": [
@@ -4620,7 +4776,8 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "docs/RULES.md (generated by gen-rules-doc.ts)"
+   "documentedIn": "docs/RULES.md (generated by gen-rules-doc.ts)",
+   "statusNote": "rule count is read from the catalog by the Docs workflow, not written here"
   },
   {
    "id": "AGT-032",
@@ -4748,7 +4905,6 @@
    "testFiles": [
     "scripts/smoke.ts",
     "test/clipboard-policy.test.ts",
-    "test/windows-helper.test.ts",
     "test/audit-0.5.4.test.ts"
    ],
    "verification": [
@@ -4871,8 +5027,7 @@
    ],
    "verifiedBy": "service-cli.test.ts, audit-0.7.test.ts",
    "testFiles": [
-    "test/service-cli.test.ts",
-    "test/audit-0.7.test.ts"
+    "test/service-cli.test.ts"
    ],
    "verification": [
     "test"
@@ -5011,9 +5166,9 @@
     "src/core/alert-text.ts",
     "src/platform/windows/windows-adapter.ts"
    ],
-   "verifiedBy": "alerts.test.ts, windows-helper.test.ts",
+   "verifiedBy": "audit-0.7.test.ts (resolveStyle auto); windows-helper.test.ts",
    "testFiles": [
-    "test/alerts.test.ts",
+    "test/audit-0.7.test.ts",
     "test/windows-helper.test.ts"
    ],
    "verification": [
@@ -5077,7 +5232,10 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "README \"Commands\""
+   "documentedIn": "README \"Commands\"",
+   "testKeywords": [
+    "status file round-trips"
+   ]
   },
   {
    "id": "CLP-020",
@@ -5145,14 +5303,17 @@
    "statusNote": "test unverified",
    "implementedIn": "whole tool; helper ps1",
    "implementationFiles": [],
-   "verifiedBy": "windows-helper.test.ts (README says a test fails on network commands; not opened by me)",
+   "verifiedBy": "integrity.test.ts \"the helper keeps its rules: ... no network ...\"",
    "testFiles": [
-    "test/windows-helper.test.ts"
+    "test/integrity.test.ts"
    ],
    "verification": [
     "test"
    ],
-   "documentedIn": "README \"Network use\""
+   "documentedIn": "README \"Network use\"",
+   "testKeywords": [
+    "no network"
+   ]
   },
   {
    "id": "CLP-024",
@@ -5221,7 +5382,10 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "README \"Dependencies / External program\""
+   "documentedIn": "README \"Dependencies / External program\"",
+   "testKeywords": [
+    "refuses shell syntax"
+   ]
   },
   {
    "id": "PHN-003",
@@ -5242,7 +5406,10 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "README \"Use\" step 3"
+   "documentedIn": "README \"Use\" step 3",
+   "testKeywords": [
+    "safetycatch-phone doctor"
+   ]
   },
   {
    "id": "PHN-004",
@@ -5424,13 +5591,15 @@
    ],
    "verifiedBy": "audit-0.9.test.ts, report/report.test.ts",
    "testFiles": [
-    "test/audit-0.9.test.ts",
-    "test/report/report.test.ts"
+    "test/audit-0.9.test.ts"
    ],
    "verification": [
     "test"
    ],
-   "documentedIn": "README \"Careful wording\", CHANGELOG 0.9"
+   "documentedIn": "README \"Careful wording\", CHANGELOG 0.9",
+   "testKeywords": [
+    "says \"not checked\""
+   ]
   },
   {
    "id": "PHN-013",
@@ -5575,7 +5744,10 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "docs/ARCHITECTURE.md"
+   "documentedIn": "docs/ARCHITECTURE.md",
+   "testKeywords": [
+    "src/lib/"
+   ]
   },
   {
    "id": "TDK-S02",
@@ -5595,7 +5767,10 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "docs/ARCHITECTURE.md \"Page security\""
+   "documentedIn": "docs/ARCHITECTURE.md \"Page security\"",
+   "testKeywords": [
+    "service worker registered"
+   ]
   },
   {
    "id": "ENG-CLI-02",
@@ -5698,7 +5873,10 @@
     "test"
    ],
    "documentedIn": "CHANGELOG",
-   "statusNote": "since 0.10.0 (innov-03)"
+   "statusNote": "since 0.10.0 (innov-03)",
+   "testKeywords": [
+    "was this result wrong?"
+   ]
   },
   {
    "id": "SCM-047",
@@ -5778,7 +5956,12 @@
     "test"
    ],
    "documentedIn": "CHANGELOG",
-   "statusNote": "since 0.8.0 (APP-F7)"
+   "statusNote": "since 0.8.0 (APP-F7)",
+   "testKeywords": [
+    "save and share are locked",
+    "saveshare",
+    "save/share"
+   ]
   },
   {
    "id": "PHO-032",
