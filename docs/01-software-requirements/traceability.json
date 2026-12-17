@@ -2280,10 +2280,11 @@
   {
    "id": "ENG-CMD-02",
    "repo": "safetycatch-engine",
-   "requirement": "`-EncodedCommand`, Base64 literals, shell `base64 -d`, Base64 blocks and `applescript://` scripts shall be decoded (2 layers, 5 payloads) and analysed.",
+   "requirement": "`-EncodedCommand`, Base64 literals, shell `base64 -d`, Base64 blocks and `applescript://` scripts shall be decoded (2 layers, up to 12 payloads; a command with more is marked incomplete) and analysed.",
    "status": "implemented",
-   "implementedIn": "`command.ts:509-570`; `core/encoding.ts`",
+   "implementedIn": "`command.ts` `analyzeCommandInternal`, `MAX_PAYLOADS`; `core/encoding.ts`",
    "implementationFiles": [
+    "src/analyzers/command.ts",
     "src/rules/command.ts",
     "src/core/encoding.ts"
    ],
@@ -2291,12 +2292,14 @@
    "testFiles": [
     "test/rules.test.ts",
     "test/rule-cases.ts",
-    "test/research-0.1.31.test.ts"
+    "test/research-0.1.31.test.ts",
+    "test/limits-0.1.37.test.ts"
    ],
    "verification": [
     "test"
    ],
-   "documentedIn": "README; SRS FR-E4"
+   "documentedIn": "README; SRS FR-E4",
+   "statusNote": "fixed in 0.1.37 (each loop uses its own pattern copy, so a sixth payload behind five decoys is reached; budget 12, meta.payloadsSkipped)"
   },
   {
    "id": "ENG-CMD-03",
@@ -2362,8 +2365,8 @@
    "repo": "safetycatch-engine",
    "requirement": "Official installer one-liners written out in full shall be rated low; unlisted `get.<project>` / `install.sh` installers medium; look-alike installer hosts high.",
    "status": "implemented",
-   "statusNote": "fixed in 0.1.36 (an overflowing command is never \"all known installers\")",
-   "implementedIn": "`command.ts` `knownInstallerFor`, `isLiteralDownloadArg`, `unlistedInstallerHost`, `lookalikeInstallerTool`",
+   "statusNote": "fixed in 0.1.37 (every part that downloads or pipes into a shell must carry a listed installer address; 0.1.36: an overflowing command is never \"all known installers\")",
+   "implementedIn": "`command.ts` `knownInstallerFor`, `everyFetchSegmentAttributed`, `isLiteralDownloadArg`, `unlistedInstallerHost`, `lookalikeInstallerTool`",
    "implementationFiles": [
     "src/analyzers/command.ts",
     "src/rules/command.ts"
@@ -2371,7 +2374,8 @@
    "verifiedBy": "research-0.1.31/0.1.32; bench legit-installers*.json",
    "testFiles": [
     "test/research-0.1.31.test.ts",
-    "test/limits-0.1.36.test.ts"
+    "test/limits-0.1.36.test.ts",
+    "test/limits-0.1.37.test.ts"
    ],
    "verification": [
     "test",
@@ -2385,8 +2389,9 @@
    "requirement": "URLs in a command shall be checked with the URL analyzer, paste and file-sharing hosts flagged.",
    "status": "implemented",
    "statusNote": "fixed in 0.1.36 (one extra address read to notice overflow)",
-   "implementedIn": "`command.ts:593-619`",
+   "implementedIn": "`command.ts` `analyzeCommandInternal`, `MAX_URLS`",
    "implementationFiles": [
+    "src/analyzers/command.ts",
     "src/rules/command.ts"
    ],
    "verifiedBy": "rule cases",
@@ -2405,8 +2410,9 @@
    "repo": "safetycatch-engine",
    "requirement": "A bare copied link shall be capped at medium (`meta.bareLink`).",
    "status": "implemented",
-   "implementedIn": "`command.ts:644-652`",
+   "implementedIn": "`command.ts` `analyzeCommandInternal` (`bareLink`)",
    "implementationFiles": [
+    "src/analyzers/command.ts",
     "src/rules/command.ts"
    ],
    "verifiedBy": "analyzers.test.ts",
@@ -2443,15 +2449,17 @@
    "repo": "safetycatch-engine",
    "requirement": "Commands shown on the page shall be analysed with the command analyzer.",
    "status": "implemented",
-   "statusNote": "fixed in 0.1.36 (every command line seen; above 200 lines, risky lines first, meta.commandLinesSkipped)",
-   "implementedIn": "`page.ts:41-64`",
+   "statusNote": "fixed in 0.1.37 (every command line analysed, in chunks of 200 lines / 24,000 characters, worst chunk counts; meta.commandChunks; long lines no longer dropped)",
+   "implementedIn": "`page.ts` `analyzePageInternal`, `MAX_COMMAND_LINES`, `COMMAND_CHARS`",
    "implementationFiles": [
+    "src/analyzers/page.ts",
     "src/rules/page.ts"
    ],
    "verifiedBy": "analyzers.test.ts",
    "testFiles": [
     "test/analyzers.test.ts",
-    "test/limits-0.1.36.test.ts"
+    "test/limits-0.1.36.test.ts",
+    "test/limits-0.1.37.test.ts"
    ],
    "verification": [
     "test"
@@ -2499,16 +2507,19 @@
    "repo": "safetycatch-engine",
    "requirement": "Code-relay pages (code to type into WhatsApp/Telegram/Signal, bank code, close-your-case code, card form + OTP) shall be detected, and dropped only on a company's own site.",
    "status": "implemented",
-   "statusNote": "fixed in 0.1.36 (user-content hosts of brand domains no longer clear it)",
-   "implementedIn": "`rules/page.ts`; `page.ts:67-74, 112`",
+   "statusNote": "fixed in 0.1.37 (a trailing dot no longer hides the platform; pages anyone can publish on a brand's own host keep the warning, BRAND_USER_CONTENT)",
+   "implementedIn": "`rules/page.ts`; `page.ts` `analyzePageInternal`; `platforms.ts` `BRAND_USER_CONTENT`",
    "implementationFiles": [
-    "src/rules/page.ts"
+    "src/analyzers/page.ts",
+    "src/rules/page.ts",
+    "src/rules/platforms.ts"
    ],
    "verifiedBy": "research-0.1.25, research-0.1.26",
    "testFiles": [
     "test/research-0.1.25.test.ts",
     "test/research-0.1.26.test.ts",
-    "test/limits-0.1.36.test.ts"
+    "test/limits-0.1.36.test.ts",
+    "test/limits-0.1.37.test.ts"
    ],
    "verification": [
     "test"
@@ -2801,8 +2812,8 @@
    "repo": "safetycatch-engine",
    "requirement": "~55 popular programs from a non-official site shall be flagged.",
    "status": "implemented",
-   "statusNote": "fixed in 0.1.36 (the file address decides, not the referrer or page)",
-   "implementedIn": "`download.ts:150-166`; `rules/download.ts` SOFTWARE (56)",
+   "statusNote": "fixed in 0.1.37 (the file's own address decides: a listed domain or the maker's GitHub repository; a page vouches only from a listed download page or the maker's repository page)",
+   "implementedIn": "`download.ts` `analyzeDownloadInternal`, `isInRepo`, `isListedPage`; `rules/download.ts` SOFTWARE (56)",
    "implementationFiles": [
     "src/analyzers/download.ts",
     "src/rules/download.ts"
@@ -2811,7 +2822,8 @@
    "testFiles": [
     "test/rules.test.ts",
     "test/rule-cases.ts",
-    "test/limits-0.1.36.test.ts"
+    "test/limits-0.1.36.test.ts",
+    "test/limits-0.1.37.test.ts"
    ],
    "verification": [
     "test"
@@ -2862,17 +2874,19 @@
   {
    "id": "ENG-MSG-02",
    "repo": "safetycatch-engine",
-   "requirement": "Every link (up to 5) shall be checked with the URL and auth analyzers and app links classified as QR payloads.",
+   "requirement": "Every link shall get the sign-in (device-code, consent) check and the cheap checks (up to 200 links; more marks the message incomplete), the first 5 the full URL analysis, and app links shall be classified as QR payloads.",
    "status": "implemented",
-   "statusNote": "fixed in 0.1.36 (up to 40 links get the official-site and brand checks; full analysis for 5, meta.linksNotFullyChecked)",
-   "implementedIn": "`message.ts:69-100`",
+   "statusNote": "fixed in 0.1.37 (a device-code link behind five other links is analysed again; 200 links extracted, meta.incomplete above; meta.linksNotFullyChecked for the full analysis)",
+   "implementedIn": "`message.ts` `analyzeMessage`, `analyzeMessageInternal`, `MAX_LINKS`, `MAX_EXTRACTED`",
    "implementationFiles": [
+    "src/analyzers/message.ts",
     "src/rules/message.ts"
    ],
    "verifiedBy": "fixes-0.1.1 (issues 3-4)",
    "testFiles": [
     "test/fixes-0.1.1.test.ts",
-    "test/limits-0.1.36.test.ts"
+    "test/limits-0.1.36.test.ts",
+    "test/limits-0.1.37.test.ts"
    ],
    "verification": [
     "test"
@@ -3328,15 +3342,17 @@
    "repo": "safetycatch-browser-extension",
    "requirement": "Checks shall be rate-limited per frame (30 per minute), and identical writes within 5 s shall reuse one verdict.",
    "status": "implemented",
-   "statusNote": "tested since 0.16.0 (content-gates.ts); a spent budget no longer lets text through (EXT-F1)",
+   "statusNote": "tested since 0.16.0 (content-gates.ts); since 0.16.2 a write already on the clipboard when the budget is spent is taken off again (paste-flow.ts, EXT-F1)",
    "implementedIn": "`isolated.ts` `underRateLimit` :401, `guardWrite` :422-437",
    "implementationFiles": [
     "src/content/isolated.ts",
-    "src/shared/content-gates.ts"
+    "src/shared/content-gates.ts",
+    "src/shared/paste-flow.ts"
    ],
-   "verifiedBy": "none (content script; no unit test)",
+   "verifiedBy": "audit-0.16 and audit-0.16.2 unit tests",
    "testFiles": [
-    "test/audit-0.16.test.ts"
+    "test/audit-0.16.test.ts",
+    "test/audit-0.16.2.test.ts"
    ],
    "verification": [
     "test"
@@ -5873,7 +5889,7 @@
     "test"
    ],
    "documentedIn": "CHANGELOG",
-   "statusNote": "since 0.10.0 (innov-03)",
+   "statusNote": "since 0.10.0 (innov-03); 0.10.2: whole names, payment handles, split digit groups, addresses and link user names removed, preview editable; a lower-case name is not found (documented limit)",
    "testKeywords": [
     "was this result wrong?"
    ]
@@ -5943,11 +5959,12 @@
    "repo": "safetycatch-photo-privacy",
    "requirement": "When a copy fails its own check, Save and Share shall stay locked until the person ticks a box confirming it still holds what is listed.",
    "status": "implemented",
-   "implementedIn": "`photo-card.ts`",
+   "implementedIn": "`result-actions.ts` `saveShareState`; `photo-card.ts`",
    "implementationFiles": [
+    "src/lib/result-actions.ts",
     "src/app/photo-card.ts"
    ],
-   "verifiedBy": "smoke video copy check",
+   "verifiedBy": "round5-0.8 unit tests of saveShareState; smoke video copy check",
    "testFiles": [
     "scripts/smoke-browser.ts",
     "test/round5-0.8.test.ts"
@@ -5956,7 +5973,7 @@
     "test"
    ],
    "documentedIn": "CHANGELOG",
-   "statusNote": "since 0.8.0 (APP-F7)",
+   "statusNote": "since 0.8.0 (APP-F7); tested as pure logic since 0.8.1",
    "testKeywords": [
     "save and share are locked",
     "saveshare",
@@ -5997,14 +6014,15 @@
    "verifiedBy": "audit tests and `scripts/bench-provenance.ts` (0 of 280 benign sessions denied)",
    "testFiles": [
     "test/audit-0.16.test.ts",
-    "scripts/bench-provenance.ts"
+    "scripts/bench-provenance.ts",
+    "test/provenance-concurrency.test.ts"
    ],
    "verification": [
     "test",
     "benchmark"
    ],
    "documentedIn": "CHANGELOG",
-   "statusNote": "since 0.16.0 (innov-01 provenance)"
+   "statusNote": "since 0.16.0 (innov-01 provenance); 0.16.2: session state changed only under a lock file, so parallel hooks keep every secret"
   },
   {
    "id": "AGT-037",

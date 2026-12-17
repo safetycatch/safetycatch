@@ -45,18 +45,18 @@ The implementing files and tests for every ID are in [TRACEABILITY.md](TRACEABIL
 | ENG-URL-13 | `ctx.referrer` is accepted but reserved: it shall not influence the URL verdict until a design for it exists. | Planned (documented as reserved in 0.1.36; `url --referrer` removed from the CLI help) |
 | ENG-URL-14 | Brand findings shall carry `params.official` and `meta.brand` so the real address can be shown. | Implemented |
 | ENG-CMD-01 | PowerShell download-and-run, hidden windows, `iex`, web requests, reflection loading, Defender/AMSI tampering and obfuscation (backtick, format, char codes, XOR, index-joined names, wildcard command lookup) shall be detected. | Implemented |
-| ENG-CMD-02 | `-EncodedCommand`, Base64 literals, shell `base64 -d`, Base64 blocks and `applescript://` scripts shall be decoded (2 layers, 5 payloads) and analysed. | Implemented |
+| ENG-CMD-02 | `-EncodedCommand`, Base64 literals, shell `base64 -d`, Base64 blocks and `applescript://` scripts shall be decoded (2 layers, up to 12 payloads; a command with more is marked incomplete) and analysed. | Implemented (fixed in 0.1.37 (each loop uses its own pattern copy, so a sixth payload behind five decoys is reached; budget 12, meta.payloadsSkipped)) |
 | ENG-CMD-03 | Windows LOLBins (mshta, rundll32, regsvr32, certutil, bitsadmin, msiexec, conhost, finger, forfiles), WebDAV/UNC hosts and DNS payloads shall be detected. | Implemented |
 | ENG-CMD-04 | macOS/Linux download-to-shell in all common forms, decode-then-run, download-then-run by saved name, hidden URLs, credential and wallet theft, osascript prompts, quarantine removal, reverse shells and destructive commands shall be detected. | Implemented |
 | ENG-CMD-05 | Disguises (padding, fake path comments, invisible characters, fake "I am not a robot" text, quotes inside a shell name) shall be detected. | Implemented |
-| ENG-CMD-06 | Official installer one-liners written out in full shall be rated low; unlisted `get.<project>` / `install.sh` installers medium; look-alike installer hosts high. | Implemented (fixed in 0.1.36 (an overflowing command is never "all known installers")) |
+| ENG-CMD-06 | Official installer one-liners written out in full shall be rated low; unlisted `get.<project>` / `install.sh` installers medium; look-alike installer hosts high. | Implemented (fixed in 0.1.37 (every part that downloads or pipes into a shell must carry a listed installer address; 0.1.36: an overflowing command is never "all known installers")) |
 | ENG-CMD-07 | URLs in a command shall be checked with the URL analyzer, paste and file-sharing hosts flagged. | Implemented (fixed in 0.1.36 (one extra address read to notice overflow)) |
 | ENG-CMD-08 | A bare copied link shall be capped at medium (`meta.bareLink`). | Implemented |
 | ENG-PAGE-01 | ClickFix / FileFix / ConsentFix instructions (Win+R, Win+X, Ctrl+V, Terminal, Explorer bar, "verify you are human", fake errors, copy buttons) shall be detected in 11 languages. | Implemented |
-| ENG-PAGE-02 | Commands shown on the page shall be analysed with the command analyzer. | Implemented (fixed in 0.1.36 (every command line seen; above 200 lines, risky lines first, meta.commandLinesSkipped)) |
+| ENG-PAGE-02 | Commands shown on the page shall be analysed with the command analyzer. | Implemented (fixed in 0.1.37 (every command line analysed, in chunks of 200 lines / 24,000 characters, worst chunk counts; meta.commandChunks; long lines no longer dropped)) |
 | ENG-PAGE-03 | Instructions on a user-content host (`ctx.url`) shall be reported. | Implemented |
 | ENG-PAGE-04 | "Download and run" steps and warning bypasses shall be detected; high only with a lure. | Implemented |
-| ENG-PAGE-05 | Code-relay pages (code to type into WhatsApp/Telegram/Signal, bank code, close-your-case code, card form + OTP) shall be detected, and dropped only on a company's own site. | Implemented (fixed in 0.1.36 (user-content hosts of brand domains no longer clear it)) |
+| ENG-PAGE-05 | Code-relay pages (code to type into WhatsApp/Telegram/Signal, bank code, close-your-case code, card form + OTP) shall be detected, and dropped only on a company's own site. | Implemented (fixed in 0.1.37 (a trailing dot no longer hides the platform; pages anyone can publish on a brand's own host keep the warning, BRAND_USER_CONTENT)) |
 | ENG-PAGE-06 | Pages that read like security articles shall be capped (medium; high when a short page carries a dangerous command). | Implemented (fixed in 0.1.36 (score clamp; README states the medium/high cap)) |
 | ENG-AUTH-01 | Device-code flows (Microsoft, GitHub, Google, AWS SSO, Okta, Auth0) shall be medium alone and high when pre-filled, reached from a message/QR or from an unrelated referrer. | Implemented |
 | ENG-AUTH-02 | OAuth consent links shall be scored by a ~100-entry risky-scope table, offline_access combos, admin consent, `prompt=consent`, implicit tokens, throwaway redirect URIs and first-party client abuse. | Implemented |
@@ -71,10 +71,10 @@ The implementing files and tests for every ID are in [TRACEABILITY.md](TRACEABIL
 | ENG-SEC-02 | Personal data (cards with Luhn + network prefix, IBAN mod-97, SSN, Aadhaar Verhoeff, CNIC, e-mail, phone) and seed-phrase heuristics shall be detected. | Implemented |
 | ENG-SEC-03 | `redacted` shall replace every detected value at or above `redactMinSeverity` with `[REDACTED:<type>]`, keeping quotes. | Implemented (fixed in 0.1.36 (every match within work bounds; meta.redactionCapped)) |
 | ENG-DL-01 | Risky file types, double extensions, RLO, look-alike extensions and padded extensions shall be flagged. | Implemented |
-| ENG-DL-02 | ~55 popular programs from a non-official site shall be flagged. | Implemented (fixed in 0.1.36 (the file address decides, not the referrer or page)) |
+| ENG-DL-02 | ~55 popular programs from a non-official site shall be flagged. | Implemented (fixed in 0.1.37 (the file's own address decides: a listed domain or the maker's GitHub repository; a page vouches only from a listed download page or the maker's repository page)) |
 | ENG-DL-03 | Anonymous file hosts, Discord CDN, ad-click referrers, lure and crack names, password-in-name archives, HTML smuggling and plain-http programs shall be flagged. | Implemented |
 | ENG-MSG-01 | Scam phrase families (urgency, account scares, parcel/toll/tax/prize, OTP requests with negation guard, gift cards, crypto, wire, Hi Mum, job/investment, authority threats, remote access, move-to-chat) shall be detected in en plus partial es/pt/fr/id/hi/ar and more. | Implemented |
-| ENG-MSG-02 | Every link (up to 5) shall be checked with the URL and auth analyzers and app links classified as QR payloads. | Implemented (fixed in 0.1.36 (up to 40 links get the official-site and brand checks; full analysis for 5, meta.linksNotFullyChecked)) |
+| ENG-MSG-02 | Every link shall get the sign-in (device-code, consent) check and the cheap checks (up to 200 links; more marks the message incomplete), the first 5 the full URL analysis, and app links shall be classified as QR payloads. | Implemented (fixed in 0.1.37 (a device-code link behind five other links is analysed again; 200 links extracted, meta.incomplete above; meta.linksNotFullyChecked for the full analysis)) |
 | ENG-MSG-03 | A message speaking as a brand whose link goes elsewhere, and a sender address that does not match the claimed brand, shall be flagged. | Implemented |
 | ENG-MSG-04 | Hidden characters and mixed-alphabet words shall be flagged. | Implemented |
 | ENG-MSG-05 | `readCodeMessage` shall return the purpose of a security-code message (wallet, sim-change, device-link, payment, reset, register, sign-in, generic) with issuer, code, card, amount, merchant, bound domain; `analyzeMessage` shall copy it to `meta.code`. | Implemented |
@@ -105,7 +105,7 @@ The implementing files and tests for every ID are in [TRACEABILITY.md](TRACEABIL
 | EXT-006 | The hook shall re-install itself when a page puts a native function back, mark the page as tampering and make later decisions stricter. | Implemented |
 | EXT-007 | New same-origin frames and windows (`contentWindow` getters, `window.open`) shall get the hooks when the page first reaches them. | Partly (window[0] race documented) |
 | EXT-008 | When the service worker cannot answer, copied text that looks like a fetch-or-hide command shall still be blocked, and other text shall get a "could not check" notice. It shall never be treated as safe. | Implemented (see finding F1) |
-| EXT-009 | Checks shall be rate-limited per frame (30 per minute), and identical writes within 5 s shall reuse one verdict. | Implemented (tested since 0.16.0 (content-gates.ts); a spent budget no longer lets text through (EXT-F1)) |
+| EXT-009 | Checks shall be rate-limited per frame (30 per minute), and identical writes within 5 s shall reuse one verdict. | Implemented (tested since 0.16.0 (content-gates.ts); since 0.16.2 a write already on the clipboard when the budget is spent is taken off again (paste-flow.ts, EXT-F1)) |
 | EXT-010 | The page-world and isolated scripts shall talk over a CustomEvent channel named with a 128-bit random token. The handshake shall complete at document_start, and an undeliverable write shall be refused after about 6 s. | Implemented |
 | EXT-011 | Opening a device-code or OAuth consent page shall show a banner, or a full-page warning when the arrival is from outside the browser or from another site; continuing shall need a hold. | Implemented |
 | EXT-012 | An OAuth consent page whose redirect goes to a loopback address and that was reached from a website shall get a full-page warning (ConsentFix lure side). | Implemented |
@@ -198,7 +198,7 @@ The implementing files and tests for every ID are in [TRACEABILITY.md](TRACEABIL
 | SCM-043 | The app shall announce results to screen readers and move focus to the view title. | Implemented (not tested with phone screen readers, per README) |
 | SCM-044 | Clean results shall say "no warning signs" is not a guarantee. | Implemented |
 | SCM-045 | Real-device (Android/iPhone) verification. | Planned |
-| SCM-046 | Under every result the person shall be able to keep a private note that the result seemed wrong; nothing is stored before a button press and the text is cleaned of secrets before storage. | Implemented (since 0.10.0 (innov-03)) |
+| SCM-046 | Under every result the person shall be able to keep a private note that the result seemed wrong; nothing is stored before a button press and the text is cleaned of secrets before storage. | Implemented (since 0.10.0 (innov-03); 0.10.2: whole names, payment handles, split digit groups, addresses and link user names removed, preview editable; a lower-case name is not found (documented limit)) |
 | SCM-047 | The service worker shall serve a stored file only when its SHA-256 matches the hash recorded at build time. | Implemented (since 0.10.0 (APP-F1)) |
 | SCM-048 | A check that hangs past 45 s shall stop the worker and end every waiting check with "could not check", never a verdict. | Implemented (since 0.10.0 (APP-F4)) |
 | SCM-049 | The published app shall be built against the engine commit named in `engine.lock.json`. | Implemented (since 0.10.0 (APP-F3)) |
@@ -239,7 +239,7 @@ The implementing files and tests for every ID are in [TRACEABILITY.md](TRACEABIL
 | PHO-028 | The CLI shall disable `fetch` and run the C2PA SDK with remote features off. | Implemented |
 | PHO-029 | A trust list for C2PA signers. | Planned |
 | PHO-030 | GIF/TIFF/RAW support. | Planned |
-| PHO-031 | When a copy fails its own check, Save and Share shall stay locked until the person ticks a box confirming it still holds what is listed. | Implemented (since 0.8.0 (APP-F7)) |
+| PHO-031 | When a copy fails its own check, Save and Share shall stay locked until the person ticks a box confirming it still holds what is listed. | Implemented (since 0.8.0 (APP-F7); tested as pure logic since 0.8.1) |
 | PHO-032 | The service worker shall serve a stored file only when its SHA-256 matches the hash recorded at build time. | Implemented (since 0.8.0 (APP-F1)) |
 
 ## Website and design system (WEB)
@@ -300,7 +300,7 @@ The implementing files and tests for every ID are in [TRACEABILITY.md](TRACEABIL
 | AGT-033 | The hook shall load the engine and the 5.6 MB package list only when needed, to keep per-call latency low. | Implemented |
 | AGT-034 | Release builds shall be made with the exact engine version in engine.lock.json. | Implemented |
 | AGT-035 | A git-hook installer (`install-git-hook`). | Planned |
-| AGT-036 | The hooks shall deny a tool call that sends a secret the session read earlier (file, command output) in a web address, network command or MCP argument (`act.secret.session-egress`). | Implemented (since 0.16.0 (innov-01 provenance)) |
+| AGT-036 | The hooks shall deny a tool call that sends a secret the session read earlier (file, command output) in a web address, network command or MCP argument (`act.secret.session-egress`). | Implemented (since 0.16.0 (innov-01 provenance); 0.16.2: session state changed only under a lock file, so parallel hooks keep every secret) |
 | AGT-037 | When a session has both read a secret and taken in outside content, the PostToolUse hook shall give the agent one short note not to send private data out (no repeated asks). | Implemented (since 0.16.0) |
 
 ## Clipboard guard (CLP)

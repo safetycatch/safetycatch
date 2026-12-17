@@ -37,18 +37,18 @@ Requirement → where it is implemented → how it is verified → where it is d
 | ENG-URL-13 | none: not read in `url.ts` | (none) | README table; `types.ts` UrlContext; CLI usage |
 | ENG-URL-14 | `url.ts` `bp` | `test/fixes-0.1.1.test.ts` | README |
 | ENG-CMD-01 | `rules/command.ts`; `command.ts` `deobfuscateCommand` | `test/rules.test.ts`, `test/rule-cases.ts`, `test/research-0.1.32.test.ts` | README |
-| ENG-CMD-02 | `command.ts:509-570`; `core/encoding.ts` | `test/rules.test.ts`, `test/rule-cases.ts`, `test/research-0.1.31.test.ts` | README; SRS FR-E4 |
+| ENG-CMD-02 | `command.ts` `analyzeCommandInternal`, `MAX_PAYLOADS`; `core/encoding.ts` | `test/rules.test.ts`, `test/rule-cases.ts`, `test/research-0.1.31.test.ts`, `test/limits-0.1.37.test.ts` | README; SRS FR-E4 |
 | ENG-CMD-03 | `rules/command.ts`; `command.ts:573-584` | `test/rules.test.ts`, `test/rule-cases.ts` | README |
 | ENG-CMD-04 | `rules/command.ts`; `command.ts` `decodedVariableEval`, `remoteNameRun` | `test/rules.test.ts`, `test/rule-cases.ts`, `test/research-0.1.31.test.ts` | README |
 | ENG-CMD-05 | `command.ts:482-505` | `test/rules.test.ts`, `test/rule-cases.ts` | README |
-| ENG-CMD-06 | `command.ts` `knownInstallerFor`, `isLiteralDownloadArg`, `unlistedInstallerHost`, `lookalikeInstallerTool` | `test/research-0.1.31.test.ts`, `test/limits-0.1.36.test.ts` | README; SRS FR-E5 |
-| ENG-CMD-07 | `command.ts:593-619` | `test/rules.test.ts`, `test/rule-cases.ts`, `test/limits-0.1.36.test.ts` | README |
-| ENG-CMD-08 | `command.ts:644-652` | `test/analyzers.test.ts` | README Scoring 4 |
+| ENG-CMD-06 | `command.ts` `knownInstallerFor`, `everyFetchSegmentAttributed`, `isLiteralDownloadArg`, `unlistedInstallerHost`, `lookalikeInstallerTool` | `test/research-0.1.31.test.ts`, `test/limits-0.1.36.test.ts`, `test/limits-0.1.37.test.ts` | README; SRS FR-E5 |
+| ENG-CMD-07 | `command.ts` `analyzeCommandInternal`, `MAX_URLS` | `test/rules.test.ts`, `test/rule-cases.ts`, `test/limits-0.1.36.test.ts` | README |
+| ENG-CMD-08 | `command.ts` `analyzeCommandInternal` (`bareLink`) | `test/analyzers.test.ts` | README Scoring 4 |
 | ENG-PAGE-01 | `rules/page.ts` `PAGE_RULES`; `page.ts` | `test/rules.test.ts`, `test/rule-cases.ts`, `test/analyzers.test.ts` | README; `index.ts:54` |
-| ENG-PAGE-02 | `page.ts:41-64` | `test/analyzers.test.ts`, `test/limits-0.1.36.test.ts` | README |
+| ENG-PAGE-02 | `page.ts` `analyzePageInternal`, `MAX_COMMAND_LINES`, `COMMAND_CHARS` | `test/analyzers.test.ts`, `test/limits-0.1.36.test.ts`, `test/limits-0.1.37.test.ts` | README |
 | ENG-PAGE-03 | `page.ts:75-81` | `test/analyzers.test.ts` | README |
 | ENG-PAGE-04 | `rules/page.ts` (`page.combo.download-lure`) | `test/fixes-0.1.1.test.ts` | README |
-| ENG-PAGE-05 | `rules/page.ts`; `page.ts:67-74, 112` | `test/research-0.1.25.test.ts`, `test/research-0.1.26.test.ts`, `test/limits-0.1.36.test.ts` | README; CHANGELOG 0.1.25-0.1.26 |
+| ENG-PAGE-05 | `rules/page.ts`; `page.ts` `analyzePageInternal`; `platforms.ts` `BRAND_USER_CONTENT` | `test/research-0.1.25.test.ts`, `test/research-0.1.26.test.ts`, `test/limits-0.1.36.test.ts`, `test/limits-0.1.37.test.ts` | README; CHANGELOG 0.1.25-0.1.26 |
 | ENG-PAGE-06 | `page.ts:84-110` | `test/limits-0.1.36.test.ts` | README (stale), CHANGELOG 0.1.34 |
 | ENG-AUTH-01 | `auth.ts` `analyzeAuthInternal`, `matchDevice` | `test/rules.test.ts`, `test/rule-cases.ts`, `test/fixes-0.1.1.test.ts` | README |
 | ENG-AUTH-02 | `auth.ts`; `rules/auth.ts` `SCOPE_RISKS`, `FIRST_PARTY_CLIENTS` | `test/rules.test.ts`, `test/rule-cases.ts` | README |
@@ -63,10 +63,10 @@ Requirement → where it is implemented → how it is verified → where it is d
 | ENG-SEC-02 | `secrets.ts` `luhnValid`, `ibanValid`, `verhoeffValid`, `findSeedPhrase` | `test/rules.test.ts`, `test/rule-cases.ts`, `test/core.test.ts` | README |
 | ENG-SEC-03 | `secrets.ts:397-406` | `test/fixes-0.1.1.test.ts`, `test/limits-0.1.36.test.ts` | README; THREAT_MODEL |
 | ENG-DL-01 | `download.ts` `analyzeDownloadInternal` 84-115 | `test/rules.test.ts`, `test/rule-cases.ts` | README |
-| ENG-DL-02 | `download.ts:150-166`; `rules/download.ts` SOFTWARE (56) | `test/rules.test.ts`, `test/rule-cases.ts`, `test/limits-0.1.36.test.ts` | README |
+| ENG-DL-02 | `download.ts` `analyzeDownloadInternal`, `isInRepo`, `isListedPage`; `rules/download.ts` SOFTWARE (56) | `test/rules.test.ts`, `test/rule-cases.ts`, `test/limits-0.1.36.test.ts`, `test/limits-0.1.37.test.ts` | README |
 | ENG-DL-03 | `download.ts:117-172` | `test/rules.test.ts`, `test/rule-cases.ts` | README |
 | ENG-MSG-01 | `rules/message.ts`; `verdict.ts` `findMatch` (advice guard, pressure negations) | `test/rules.test.ts`, `test/rule-cases.ts`, `test/research-0.1.17.test.ts` | README |
-| ENG-MSG-02 | `message.ts:69-100` | `test/fixes-0.1.1.test.ts`, `test/limits-0.1.36.test.ts` | README ("Every link") |
+| ENG-MSG-02 | `message.ts` `analyzeMessage`, `analyzeMessageInternal`, `MAX_LINKS`, `MAX_EXTRACTED` | `test/fixes-0.1.1.test.ts`, `test/limits-0.1.36.test.ts`, `test/limits-0.1.37.test.ts` | README ("Every link") |
 | ENG-MSG-03 | `message.ts:102-147` | `test/rules.test.ts`, `test/rule-cases.ts` | README |
 | ENG-MSG-04 | `message.ts:45-65` | `test/rules.test.ts`, `test/rule-cases.ts` | README |
 | ENG-MSG-05 | `analyzers/code.ts` `readCodeMessage`, `readCodeInternal`; `rules/code-purpose.ts` | `test/research-0.1.25.test.ts` | README |
@@ -95,7 +95,7 @@ Requirement → where it is implemented → how it is verified → where it is d
 | EXT-006 | `main-hooks.ts` `verify` :125-140; `isolated.ts` `onUp` case 't' :620-623, `backstop` :449 | `test/hooks.test.ts` | THREAT_MODEL |
 | EXT-007 | `main-hooks.ts` :555-640 (getter wrap, `window.open`) | `scripts/smoke.ts`, `test/hooks.test.ts` | THREAT_MODEL "New windows (0.14.0)" |
 | EXT-008 | `isolated.ts` `evaluate` :409-420, `localModel` :144; `prefilter.ts` `looksRunnable` :57 | `test/decisions.test.ts`, `test/prefilter.test.ts` | docs/ARCHITECTURE.md "Failure"; THREAT_MODEL "Flood" row |
-| EXT-009 | `isolated.ts` `underRateLimit` :401, `guardWrite` :422-437 | `test/audit-0.16.test.ts` | THREAT_MODEL :54, :79 |
+| EXT-009 | `isolated.ts` `underRateLimit` :401, `guardWrite` :422-437 | `test/audit-0.16.test.ts`, `test/audit-0.16.2.test.ts` | THREAT_MODEL :54, :79 |
 | EXT-010 | `src/shared/channel.ts`; `src/content/channel-iso.ts` :31-85; `main-hooks.ts` `gate` :238 | `test/hooks.test.ts`, `test/audit-0.15.test.ts` | docs/ARCHITECTURE.md "private channel"; THREAT_MODEL |
 | EXT-011 | `isolated.ts` `checkAuth` :1114; `core.ts` `checkAuth` :398-455; `decisions.ts` `decideAuth`; `models.ts` `authModel` :219 | `scripts/smoke.ts`, `test/core.test.ts`, `test/decisions.test.ts`, `test/navchain.test.ts` | README (Device-code, App-approval rows) |
 | EXT-012 | `core.ts` :439-446; `src/shared/signin-code.ts` `hasLoopbackRedirect` | `test/audit-0.14.test.ts`, `test/sign-in-tricks.test.ts` | CHANGELOG 0.14.0 (C8) |
@@ -225,7 +225,7 @@ Requirement → where it is implemented → how it is verified → where it is d
 | PHO-028 | `cli/run.ts disableNetwork`; `c2pa-validation` settings | `test/cli.test.ts` | README Privacy; THREAT_MODEL |
 | PHO-029 | none | (none) | README Limitations; ROADMAP |
 | PHO-030 | none | (none) | README Limitations |
-| PHO-031 | `photo-card.ts` | `scripts/smoke-browser.ts`, `test/round5-0.8.test.ts` | CHANGELOG |
+| PHO-031 | `result-actions.ts` `saveShareState`; `photo-card.ts` | `scripts/smoke-browser.ts`, `test/round5-0.8.test.ts` | CHANGELOG |
 | PHO-032 | `sw-logic.ts`; `sw.ts` | `test/round5-0.8.test.ts` | CHANGELOG |
 
 ## Website and design system (WEB) — `safetycatch`
@@ -282,7 +282,7 @@ Requirement → where it is implemented → how it is verified → where it is d
 | AGT-033 | engine.ts, malicious.ts, claude.ts `hookNeedsEngine`/`hookNeedsPackageList` | `test/hook.test.ts` | docs/PERFORMANCE.md, ARCHITECTURE "Cheap start-up" |
 | AGT-034 | scripts/pack.ts, engine.lock.json | `test/audit-0.14.test.ts` | engine.lock.json note |
 | AGT-035 | none | (none) | ROADMAP.md:25 |
-| AGT-036 | `hook/provenance.ts`; PostToolUse and PreToolUse hooks | `test/audit-0.16.test.ts`, `scripts/bench-provenance.ts` | CHANGELOG |
+| AGT-036 | `hook/provenance.ts`; PostToolUse and PreToolUse hooks | `test/audit-0.16.test.ts`, `scripts/bench-provenance.ts`, `test/provenance-concurrency.test.ts` | CHANGELOG |
 | AGT-037 | `hook/provenance.ts` | `test/audit-0.16.test.ts` | CHANGELOG |
 
 ## Clipboard guard (CLP) — `safetycatch-clipboard-guard`

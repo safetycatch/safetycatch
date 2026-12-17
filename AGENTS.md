@@ -39,7 +39,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\check-all.ps1   # build and c
 8. **Engine changes** follow the benchmark protocol: tune on the dev split; run the full dev benchmark after the last edit; freeze (commit + `node bench/freeze-hash.ts`); run test and held-out once; record results in BENCHMARKS.md ([ADR 0010](docs/16-architecture-decisions/0010-benchmark-protocol.md)). Never change the engine while a consumer's tests run: consumers link to it live.
 9. **Design tokens.** Change colours only in `design/safetycatch-tokens.css`, add an `@pair` line for each new colour, run the contrast check, then `node design/sync-tokens.ts --write`, then release each app.
 10. **Low-memory machine.** One browser smoke test at a time; rerun a failed smoke test alone before believing it.
-11. **Browser for smoke tests.** The smoke scripts find Chrome or Edge themselves. To choose one, set `BROWSER` to the full path of the program, for example `BROWSER="C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"`; a bare name such as `edge` is not looked up.
+11. **Browser for smoke tests.** The smoke scripts find Chrome or Edge themselves. To choose one, set `BROWSER` to the full path of the program, for example `BROWSER="C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"`. A full path works in every repository; only the browser extension (0.16.2 and later) also accepts the names `edge` and `chrome`.
 
 ## When you change behaviour
 

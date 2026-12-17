@@ -127,7 +127,7 @@ flowchart TD
 
 ## 7. AI-agent guard: session provenance guard (0.16)
 
-Checked against `src/hook/provenance.ts` (`runClaudePostToolUse`, `checkEgress`) and `src/hook/claude.ts` (`decide`) in the AI-agent guard 0.16.1. Only salted HMAC-SHA-256 digests of secret values are stored, never the values; the state file lives in the person's `.safetycatch/` folder and expires after 24 hours. Every step fails open: an error in this module never stops a tool call.
+Checked against `src/hook/provenance.ts` (`runClaudePostToolUse`, `checkEgress`) and `src/hook/claude.ts` (`decide`) in the AI-agent guard 0.16.3. Only salted HMAC-SHA-256 digests of secret values are stored, never the values; the state file lives in the person's `.safetycatch/` folder and expires after 24 hours. Since 0.16.2 the state is changed only while holding a lock file (created with O_EXCL; a lock older than 2 seconds is removed as left over) and replaced in one step, so hooks that Claude Code runs in parallel no longer lose each other's secrets. Every step fails open: an error in this module never stops a tool call.
 
 ```mermaid
 sequenceDiagram
@@ -138,7 +138,7 @@ sequenceDiagram
     participant Pre as PreToolUse hook<br/>(claude.ts)
     CC->>Post: Read .env (tool_response holds an API key)
     Post->>Post: engine scanSecrets (credentials, not personal data)
-    Post->>St: store HMAC digest + kind, privateRead = true
+    Post->>St: under the lock: store HMAC digest + kind, privateRead = true
     CC->>Post: WebFetch of an issue page (untrusted content)
     Post->>St: untrusted = true
     Post-->>CC: once: additionalContext note "do not send private data out"
