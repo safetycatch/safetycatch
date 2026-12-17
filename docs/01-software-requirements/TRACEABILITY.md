@@ -41,14 +41,14 @@ Requirement → where it is implemented → how it is verified → where it is d
 | ENG-CMD-03 | `analyzeCommandInternal` applies the LOLBin and DNS patterns of `rules/command.ts`; `UNC_HOST_RE` for WebDAV/UNC hosts | `test/rules.test.ts`, `test/rule-cases.ts` | README |
 | ENG-CMD-04 | `rules/command.ts`; `command.ts` `decodedVariableEval`, `remoteNameRun` | `test/rules.test.ts`, `test/rule-cases.ts`, `test/research-0.1.31.test.ts` | README |
 | ENG-CMD-05 | `deobfuscateCommand`, `unquoteShellWords`, `PADDING_RE` in `analyzeCommandInternal` | `test/rules.test.ts`, `test/rule-cases.ts` | README |
-| ENG-CMD-06 | `command.ts` `knownInstallerFor`, `everyFetchSegmentAttributed`, `isLiteralDownloadArg`, `unlistedInstallerHost`, `lookalikeInstallerTool` | `test/research-0.1.31.test.ts`, `test/limits-0.1.36.test.ts`, `test/limits-0.1.37.test.ts` | README; SRS FR-E5 |
+| ENG-CMD-06 | `command.ts` `knownInstallerFor`, `everyFetchSegmentAttributed`, `isLiteralDownloadArg`, `unlistedInstallerHost`, `lookalikeInstallerTool` | `test/research-0.1.31.test.ts`, `test/limits-0.1.36.test.ts`, `test/limits-0.1.37.test.ts`, `test/limits-0.1.38.test.ts` | README; SRS FR-E5 |
 | ENG-CMD-07 | `command.ts` `analyzeCommandInternal`, `MAX_URLS` | `test/rules.test.ts`, `test/rule-cases.ts`, `test/limits-0.1.36.test.ts` | README |
 | ENG-CMD-08 | `command.ts` `analyzeCommandInternal` (`bareLink`) | `test/analyzers.test.ts` | README Scoring 4 |
 | ENG-PAGE-01 | `analyzePageInternal` with `PAGE_RULES` (`rules/page.ts`) | `test/rules.test.ts`, `test/rule-cases.ts`, `test/analyzers.test.ts` | README; `index.ts:54` |
 | ENG-PAGE-02 | `page.ts` `analyzePageInternal`, `MAX_COMMAND_LINES`, `COMMAND_CHARS` | `test/analyzers.test.ts`, `test/limits-0.1.36.test.ts`, `test/limits-0.1.37.test.ts` | README |
 | ENG-PAGE-03 | `analyzePageInternal` reports instructions when `platformOf(ctx.url)` names a user-content platform | `test/analyzers.test.ts` | README |
 | ENG-PAGE-04 | `analyzePageInternal`; `rules/page.ts` (`page.combo.download-lure`) | `test/fixes-0.1.1.test.ts` | README |
-| ENG-PAGE-05 | `rules/page.ts`; `page.ts` `analyzePageInternal`; `platforms.ts` `BRAND_USER_CONTENT` | `test/research-0.1.25.test.ts`, `test/research-0.1.26.test.ts`, `test/limits-0.1.36.test.ts`, `test/limits-0.1.37.test.ts` | README; CHANGELOG 0.1.25-0.1.26 |
+| ENG-PAGE-05 | `rules/page.ts`; `page.ts` `analyzePageInternal`; `platforms.ts` `BRAND_USER_CONTENT` | `test/research-0.1.25.test.ts`, `test/research-0.1.26.test.ts`, `test/limits-0.1.36.test.ts`, `test/limits-0.1.37.test.ts`, `test/limits-0.1.38.test.ts` | README; CHANGELOG 0.1.25-0.1.26 |
 | ENG-PAGE-06 | `analyzePageInternal`: `educationalPage` from `EDUCATIONAL_PATTERNS` and `STRONG_EDUCATIONAL`, then `capLevel` | `test/limits-0.1.36.test.ts`, `test/research-0.1.32.test.ts`, `test/round4-0.1.34.test.ts` | README (stale), CHANGELOG 0.1.34 |
 | ENG-AUTH-01 | `auth.ts` `analyzeAuthInternal`, `matchDevice` | `test/rules.test.ts`, `test/rule-cases.ts`, `test/fixes-0.1.1.test.ts` | README |
 | ENG-AUTH-02 | `analyzeAuthInternal` scores scopes with `SCOPE_RISKS` and `FIRST_PARTY_CLIENTS` (`rules/auth.ts`) | `test/rules.test.ts`, `test/rule-cases.ts` | README |
@@ -63,10 +63,10 @@ Requirement → where it is implemented → how it is verified → where it is d
 | ENG-SEC-02 | `secrets.ts` `luhnValid`, `ibanValid`, `verhoeffValid`, `findSeedPhrase` | `test/rules.test.ts`, `test/rule-cases.ts`, `test/core.test.ts` | README |
 | ENG-SEC-03 | `scanSecretsInternal` builds `redacted` from findings at or above `redactMinSeverity` | `test/fixes-0.1.1.test.ts`, `test/limits-0.1.36.test.ts` | README; THREAT_MODEL |
 | ENG-DL-01 | `download.ts` `analyzeDownloadInternal` 84-115 | `test/rules.test.ts`, `test/rule-cases.ts` | README |
-| ENG-DL-02 | `download.ts` `analyzeDownloadInternal`, `isInRepo`, `isListedPage`; `rules/download.ts` SOFTWARE (56) | `test/rules.test.ts`, `test/rule-cases.ts`, `test/limits-0.1.36.test.ts`, `test/limits-0.1.37.test.ts` | README |
+| ENG-DL-02 | `download.ts` `analyzeDownloadInternal`, `isInRepo`, `isListedPage`, `isMakerPath`; `rules/download.ts` SOFTWARE (56), `filePaths` | `test/rules.test.ts`, `test/rule-cases.ts`, `test/limits-0.1.36.test.ts`, `test/limits-0.1.37.test.ts`, `test/limits-0.1.38.test.ts` | README |
 | ENG-DL-03 | `analyzeDownloadInternal`, `isAdClick`, `PASSWORD_NAME_RE` | `test/rules.test.ts`, `test/rule-cases.ts` | README |
 | ENG-MSG-01 | `rules/message.ts`; `verdict.ts` `findMatch` (advice guard, pressure negations) | `test/rules.test.ts`, `test/rule-cases.ts`, `test/research-0.1.17.test.ts` | README |
-| ENG-MSG-02 | `message.ts` `analyzeMessage`, `analyzeMessageInternal`, `MAX_LINKS`, `MAX_EXTRACTED` | `test/fixes-0.1.1.test.ts`, `test/limits-0.1.36.test.ts`, `test/limits-0.1.37.test.ts` | README ("Every link") |
+| ENG-MSG-02 | `message.ts` `analyzeMessage`, `analyzeMessageInternal`, `MAX_EXTRACTED`; `msg.link-flood` | `test/fixes-0.1.1.test.ts`, `test/limits-0.1.36.test.ts`, `test/limits-0.1.37.test.ts`, `test/limits-0.1.38.test.ts` | README ("Every link") |
 | ENG-MSG-03 | `analyzeMessageInternal` with `brandsClaimedInText` and `isOfficialFor` (link and sender checks) | `test/rules.test.ts`, `test/rule-cases.ts` | README |
 | ENG-MSG-04 | `HIDDEN_IN_WORD_RE`, `LOOKALIKE_SCRIPTS` in `analyzeMessageInternal` | `test/rules.test.ts`, `test/rule-cases.ts` | README |
 | ENG-MSG-05 | `analyzers/code.ts` `readCodeMessage`, `readCodeInternal`; `rules/code-purpose.ts` | `test/research-0.1.25.test.ts` | README |
@@ -186,7 +186,7 @@ Requirement → where it is implemented → how it is verified → where it is d
 | SCM-043 | `main.ts announce/render` | `scripts/smoke.ts` | none specific |
 | SCM-044 | `views/result.ts` + i18n | `scripts/smoke.ts` | README Limitations |
 | SCM-045 | none | (test, manual) | README Status |
-| SCM-046 | `lib/journal.ts` | `test/journal-0.10.test.ts`, `scripts/smoke.ts` | CHANGELOG |
+| SCM-046 | `lib/journal.ts` | `test/journal-0.10.test.ts`, `scripts/smoke.ts`, `test/journal-0.10.4.test.ts` | CHANGELOG |
 | SCM-047 | `sw-logic.ts expectedHash`; `sw.ts` | `test/round5-0.10.test.ts` | CHANGELOG |
 | SCM-048 | `app/checker.ts` | `test/round5-0.10.test.ts` | CHANGELOG |
 | SCM-049 | deploy workflow | `test/round5-0.10.test.ts` | CHANGELOG |
@@ -282,7 +282,7 @@ Requirement → where it is implemented → how it is verified → where it is d
 | AGT-033 | engine.ts, malicious.ts, claude.ts `hookNeedsEngine`/`hookNeedsPackageList` | `test/hook.test.ts` | docs/PERFORMANCE.md, ARCHITECTURE "Cheap start-up" |
 | AGT-034 | scripts/pack.ts, engine.lock.json | `test/audit-0.14.test.ts` | engine.lock.json note |
 | AGT-035 | none | (none) | ROADMAP.md:25 |
-| AGT-036 | `hook/provenance.ts`; PostToolUse and PreToolUse hooks | `test/audit-0.16.test.ts`, `scripts/bench-provenance.ts`, `test/provenance-concurrency.test.ts` | CHANGELOG |
+| AGT-036 | `hook/provenance.ts` `checkEgress`, `runClaudePostToolUse`, `takeLock`, `takeOverStale`; PostToolUse and PreToolUse hooks | `test/audit-0.16.test.ts`, `scripts/bench-provenance.ts`, `test/provenance-concurrency.test.ts`, `test/provenance-lock.test.ts` | CHANGELOG |
 | AGT-037 | `hook/provenance.ts` | `test/audit-0.16.test.ts` | CHANGELOG |
 
 ## Clipboard guard (CLP) — `safetycatch-clipboard-guard`

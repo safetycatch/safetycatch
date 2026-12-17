@@ -2368,7 +2368,7 @@
    "repo": "safetycatch-engine",
    "requirement": "Official installer one-liners written out in full shall be rated low; unlisted `get.<project>` / `install.sh` installers medium; look-alike installer hosts high.",
    "status": "implemented",
-   "statusNote": "fixed in 0.1.37 (every part that downloads or pipes into a shell must carry a listed installer address; 0.1.36: an overflowing command is never \"all known installers\")",
+   "statusNote": "fixed in 0.1.38 (parts also split at a single &, pipes, $( and backticks; every address argument of curl, wget, aria2c, iwr or irm must be a listed installer); 0.1.37: every downloading part must carry a listed address; 0.1.36: an overflowing command is never \"all known installers\"",
    "implementedIn": "`command.ts` `knownInstallerFor`, `everyFetchSegmentAttributed`, `isLiteralDownloadArg`, `unlistedInstallerHost`, `lookalikeInstallerTool`",
    "implementationFiles": [
     "src/analyzers/command.ts",
@@ -2378,13 +2378,17 @@
    "testFiles": [
     "test/research-0.1.31.test.ts",
     "test/limits-0.1.36.test.ts",
-    "test/limits-0.1.37.test.ts"
+    "test/limits-0.1.37.test.ts",
+    "test/limits-0.1.38.test.ts"
    ],
    "verification": [
     "test",
     "benchmark"
    ],
-   "documentedIn": "README; SRS FR-E5"
+   "documentedIn": "README; SRS FR-E5",
+   "testKeywords": [
+    "every fetch target next to a listed installer"
+   ]
   },
   {
    "id": "ENG-CMD-07",
@@ -2516,7 +2520,7 @@
    "repo": "safetycatch-engine",
    "requirement": "Code-relay pages (code to type into WhatsApp/Telegram/Signal, bank code, close-your-case code, card form + OTP) shall be detected, and dropped only on a company's own site.",
    "status": "implemented",
-   "statusNote": "fixed in 0.1.37 (a trailing dot no longer hides the platform; pages anyone can publish on a brand's own host keep the warning, BRAND_USER_CONTENT)",
+   "statusNote": "fixed in 0.1.38 (Colab notebooks, LinkedIn, YouTube community, X profiles and Maps contributor pages added to BRAND_USER_CONTENT); 0.1.37: a trailing dot no longer hides the platform",
    "implementedIn": "`rules/page.ts`; `page.ts` `analyzePageInternal`; `platforms.ts` `BRAND_USER_CONTENT`",
    "implementationFiles": [
     "src/analyzers/page.ts",
@@ -2528,12 +2532,16 @@
     "test/research-0.1.25.test.ts",
     "test/research-0.1.26.test.ts",
     "test/limits-0.1.36.test.ts",
-    "test/limits-0.1.37.test.ts"
+    "test/limits-0.1.37.test.ts",
+    "test/limits-0.1.38.test.ts"
    ],
    "verification": [
     "test"
    ],
-   "documentedIn": "README; CHANGELOG 0.1.25-0.1.26"
+   "documentedIn": "README; CHANGELOG 0.1.25-0.1.26",
+   "testKeywords": [
+    "more pages anyone can publish on a brand host"
+   ]
   },
   {
    "id": "ENG-PAGE-06",
@@ -2827,8 +2835,8 @@
    "repo": "safetycatch-engine",
    "requirement": "~55 popular programs from a non-official site shall be flagged.",
    "status": "implemented",
-   "statusNote": "fixed in 0.1.37 (the file's own address decides: a listed domain or the maker's GitHub repository; a page vouches only from a listed download page or the maker's repository page)",
-   "implementedIn": "`download.ts` `analyzeDownloadInternal`, `isInRepo`, `isListedPage`; `rules/download.ts` SOFTWARE (56)",
+   "statusNote": "fixed in 0.1.38 (a file on a host anyone can publish on is never official by domain; only the maker's project path (filePaths) or GitHub release downloads of the maker's repository vouch); 0.1.37: the file's own address decides",
+   "implementedIn": "`download.ts` `analyzeDownloadInternal`, `isInRepo`, `isListedPage`, `isMakerPath`; `rules/download.ts` SOFTWARE (56), `filePaths`",
    "implementationFiles": [
     "src/analyzers/download.ts",
     "src/rules/download.ts"
@@ -2838,12 +2846,16 @@
     "test/rules.test.ts",
     "test/rule-cases.ts",
     "test/limits-0.1.36.test.ts",
-    "test/limits-0.1.37.test.ts"
+    "test/limits-0.1.37.test.ts",
+    "test/limits-0.1.38.test.ts"
    ],
    "verification": [
     "test"
    ],
-   "documentedIn": "README"
+   "documentedIn": "README",
+   "testKeywords": [
+    "never official by domain"
+   ]
   },
   {
    "id": "ENG-DL-03",
@@ -2889,10 +2901,10 @@
   {
    "id": "ENG-MSG-02",
    "repo": "safetycatch-engine",
-   "requirement": "Every link shall get the sign-in (device-code, consent) check and the cheap checks (up to 200 links; more marks the message incomplete), the first 5 the full URL analysis, and app links shall be classified as QR payloads.",
+   "requirement": "Every link shall get the full URL analysis, including the sign-in (device-code, consent) check (up to 200 links; more marks the message incomplete and raises a medium \"too many links\" warning), and app links shall be classified as QR payloads.",
    "status": "implemented",
-   "statusNote": "fixed in 0.1.37 (a device-code link behind five other links is analysed again; 200 links extracted, meta.incomplete above; meta.linksNotFullyChecked for the full analysis)",
-   "implementedIn": "`message.ts` `analyzeMessage`, `analyzeMessageInternal`, `MAX_LINKS`, `MAX_EXTRACTED`",
+   "statusNote": "fixed in 0.1.38 (every extracted link gets the full analysis, not the first 5; more than 200 links adds msg.link-flood, medium; meta.linksNotFullyChecked removed)",
+   "implementedIn": "`message.ts` `analyzeMessage`, `analyzeMessageInternal`, `MAX_EXTRACTED`; `msg.link-flood`",
    "implementationFiles": [
     "src/analyzers/message.ts",
     "src/rules/message.ts"
@@ -2901,14 +2913,16 @@
    "testFiles": [
     "test/fixes-0.1.1.test.ts",
     "test/limits-0.1.36.test.ts",
-    "test/limits-0.1.37.test.ts"
+    "test/limits-0.1.37.test.ts",
+    "test/limits-0.1.38.test.ts"
    ],
    "verification": [
     "test"
    ],
    "documentedIn": "README (\"Every link\")",
    "testKeywords": [
-    "sign-in links inside messages"
+    "sign-in links inside messages",
+    "every link gets the full URL analysis"
    ]
   },
   {
@@ -5915,13 +5929,14 @@
    "verifiedBy": "journal tests and smoke",
    "testFiles": [
     "test/journal-0.10.test.ts",
-    "scripts/smoke.ts"
+    "scripts/smoke.ts",
+    "test/journal-0.10.4.test.ts"
    ],
    "verification": [
     "test"
    ],
    "documentedIn": "CHANGELOG",
-   "statusNote": "since 0.10.0 (innov-03); 0.10.2: whole names, payment handles, split digit groups, addresses and link user names removed, preview editable; a lower-case name is not found (documented limit)",
+   "statusNote": "since 0.10.0 (innov-03); 0.10.2: whole names, payment handles, split digit groups, addresses and link user names removed, preview editable; 0.10.4: names after titles in any case and after honorifics in hi/ur/ar, sign-offs and self-introductions in all 8 languages, more digit separators, letter-digit codes, @handles and street-first addresses; a lower-case name without a title is not found (documented limit)",
    "testKeywords": [
     "was this result wrong?"
    ]
@@ -6037,7 +6052,7 @@
    "repo": "safetycatch-mcp-guard",
    "requirement": "The hooks shall deny a tool call that sends a secret the session read earlier (file, command output) in a web address, network command or MCP argument (`act.secret.session-egress`).",
    "status": "implemented",
-   "implementedIn": "`hook/provenance.ts`; PostToolUse and PreToolUse hooks",
+   "implementedIn": "`hook/provenance.ts` `checkEgress`, `runClaudePostToolUse`, `takeLock`, `takeOverStale`; PostToolUse and PreToolUse hooks",
    "implementationFiles": [
     "src/hook/provenance.ts",
     "src/hook/claude.ts"
@@ -6046,14 +6061,15 @@
    "testFiles": [
     "test/audit-0.16.test.ts",
     "scripts/bench-provenance.ts",
-    "test/provenance-concurrency.test.ts"
+    "test/provenance-concurrency.test.ts",
+    "test/provenance-lock.test.ts"
    ],
    "verification": [
     "test",
     "benchmark"
    ],
    "documentedIn": "CHANGELOG",
-   "statusNote": "since 0.16.0 (innov-01 provenance); 0.16.2: session state changed only under a lock file, so parallel hooks keep every secret"
+   "statusNote": "since 0.16.0 (innov-01 provenance); 0.16.2: session state changed only under a lock file; 0.16.4: the lock holds an owner token, busy errors (EPERM, EACCES, EBUSY) are retried and a stale lock is moved aside by one waiter; a lock not taken within 3 seconds means the call is not remembered (fail open)"
   },
   {
    "id": "AGT-037",
