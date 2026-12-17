@@ -16,11 +16,11 @@ Alternatives considered: **MIT** (simpler but no patent grant), **MPL-2.0** (cha
 
 ## Visibility: public, except the takedown kit
 
-**Status: published** on 27 Nov 2026, and moved on 4 Dec 2026 to the GitHub organization **safetycatch**: `https://github.com/safetycatch/<repository>` (the old `github.com/FarooqAzamdogar/<repository>` addresses redirect there). Eight repositories are public and `safetycatch-takedown-kit` is private. Each has its description and topics set, version tags (`v0.1.0`; the engine also `v0.1.1` and `v0.1.2`), Dependabot alerts and security updates on, and private vulnerability reporting on (public repositories). Commits use the GitHub no-reply address, so no personal email is published.
+**Status: published** on 27 Nov 2026, and moved on 4 Dec 2026 to the GitHub organization **safetycatch**: `https://github.com/safetycatch/<repository>` (the old `github.com/FarooqAzamdogar/<repository>` addresses redirect there). Eight repositories are public and `safetycatch-takedown-kit` is private. Each has its description and topics set, version tags (`v*`; each repository's Releases page shows the current one), Dependabot alerts and security updates on, and private vulnerability reporting on (public repositories). Commits use the GitHub no-reply address, so no personal email is published.
 
 Why public: a security tool has to be auditable to be trusted; public repositories get unlimited free GitHub Actions minutes and free secret scanning, push protection, Dependabot, CodeQL and private vulnerability reporting; only public repositories appear in search engines; and the grants in the playbook require public open source.
 
-Still open before a wider launch: a trademark search for the name, registering the domain (then set it as each repository's website), moving the repositories into a GitHub organisation (the playbook explains why: funders and continuity), and branch rules on `main`.
+Still open before a wider launch: a trademark search for the name, registering the domain (then set it as each repository's website) and branch rules on `main`. (The move into the GitHub organisation was done on 4 Dec 2026.)
 
 **Exception: the takedown kit stays private until a lawyer has reviewed its legal templates** (TAKE IT DOWN Act, DMCA and DSA notices). A wrong template could hurt the people it is meant to help. Free help may be available from a law-school clinic or a digital-rights organisation.
 
@@ -40,7 +40,7 @@ Still open before a wider launch: a trademark search for the name, registering t
 
 ### GitHub "About" descriptions and topics
 
-GitHub shows the description under the repository name and uses it, the topics and the README in search. Website for all: `https://safetycatch.dev` once the domain is registered.
+GitHub shows the description under the repository name and uses it, the topics and the README in search. Website for all: `https://safetycatch.github.io/safetycatch/` (later `https://safetycatch.dev` if that domain is registered).
 
 **safetycatch** (home)
 > Free, open-source protection against AI-era scams and data theft: phishing, fake-CAPTCHA paste attacks, QR traps, deepfake abuse, stalkerware and risky AI agents. Runs on your device. No tracking.

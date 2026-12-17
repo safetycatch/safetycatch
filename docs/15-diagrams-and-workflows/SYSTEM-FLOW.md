@@ -1,6 +1,6 @@
 # How SafetyCatch works: system flow
 
-This page shows, in diagrams, how the eight SafetyCatch tools fit together and what happens from the moment a person is about to do something risky to the moment they see a warning. The diagrams are written in [Mermaid](https://mermaid.js.org/) and render on GitHub. The requirements behind them are in [SRS.md](SRS.md); the design rules are in [ARCHITECTURE.md](ARCHITECTURE.md).
+This page shows, in diagrams, how the eight SafetyCatch tools fit together and what happens from the moment a person is about to do something risky to the moment they see a warning. The diagrams are written in [Mermaid](https://mermaid.js.org/) and render on GitHub. The requirements behind them are in [SRS.md](../01-software-requirements/SRS.md); the design rules are in [ARCHITECTURE.md](../02-system-architecture/ARCHITECTURE.md). C4, sequence, state, data-flow, deployment and recovery views are in the other files of [this folder](README.md).
 
 ## 1. The whole suite on one page
 
@@ -98,11 +98,11 @@ sequenceDiagram
     E-->>SW: verdict (level, findings, advice)
     SW-->>ISO: verdict for the command + level of the page
     alt command high or critical, or medium on a page that shows a lure
-      ISO->>UI: block the paste, show "Do not paste this" with the reasons
+      ISO->>UI: replace the clipboard with a harmless note,<br/>show "{site} put a command on your clipboard" with the reasons
       UI-->>U: plain-language warning
-      U->>UI: "Keep me safe" (default) or "I understand, allow"
+      U->>UI: "Keep it removed (recommended)" (default)<br/>or press and hold "Hold to put the command back"
     else command medium on an ordinary page
-      ISO->>UI: small notice, paste goes through
+      ISO->>UI: small notice ("Careful: you copied a command"), clipboard unchanged
     else low or safe
       ISO-->>U: no interruption
     end
@@ -156,7 +156,7 @@ flowchart LR
 
   subgraph Dev["Developer machine"]
     CFG["Agent configs: MCP servers,<br/>hooks, settings, skills,<br/>CI files, package scripts"] --> MG["AI-agent guard scan"]
-    MG --> R["85 rules + engine command check<br/>+ malicious-package list"]
+    MG --> R["Rule catalogue (docs/RULES.md)<br/>+ engine command check<br/>+ malicious-package list"]
     R --> SEAL["Seal: pin hashes,<br/>alert on change (rug pull)"]
     HOOK["Claude Code hook<br/>(before a tool runs)"] --> R
     R --> REP["Report / exit code /<br/>block the tool call"]

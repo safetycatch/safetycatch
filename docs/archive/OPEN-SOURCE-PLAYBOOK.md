@@ -1,6 +1,8 @@
 # How to establish SafetyCatch as a trusted open-source project
 
-This is the operating plan for turning the eight SafetyCatch repositories into a project people trust, contribute to, and fund. It is based on the research report ([RESEARCH-REPORT.md](RESEARCH-REPORT.md)), which found that most failed open-source security tools died from lost owners, hosting bills, or acquisitions — not from bad code. Every step below is designed to avoid those failure modes.
+> **Archived 17 December 2026.** This was the launch plan of November 2026. It is superseded by [PUBLISHING.md](../11-deployment-and-infrastructure/PUBLISHING.md) (what was published), [FUNDING.md](../00-project-overview/FUNDING.md) and [STRATEGY.md](../00-project-overview/STRATEGY.md). Several planned files (GOVERNANCE.md, DCO sign-off, funding.json) were not created.
+
+This is the operating plan for turning the eight SafetyCatch repositories into a project people trust, contribute to, and fund. It is based on the research report ([RESEARCH-REPORT.md](../09-research-and-innovation/RESEARCH-REPORT.md)), which found that most failed open-source security tools died from lost owners, hosting bills, or acquisitions — not from bad code. Every step below is designed to avoid those failure modes.
 
 ## 1. Before going public (week 0)
 

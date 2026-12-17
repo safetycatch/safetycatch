@@ -8,7 +8,7 @@ Status: **draft for the owner to review and submit** at https://www.opentech.fun
 - **Why not NLnet first:** its open call (NLnet Restack, deadline 3 January 2027, 12:00 CET) excludes AI-related projects and says work written mostly by language models is not eligible, and any use of one must be disclosed. Much of SafetyCatch was written with an AI coding assistant, so read its rules before applying.
 - **Be open about AI assistance** in any application. A suggested sentence: "The code was written by the maintainer with extensive help from an AI coding assistant; every change is reviewed, covered by automated tests and real-browser checks, and published with its benchmark results."
 - **Do not overstate reach.** There are no install or user numbers yet (the extension is not in the stores); the note below says so.
-- Sources: `research_notes/SafetyCatch growth and design strategy/open_grants.md`.
+- Sources: the maintainer's private research notes (not published).
 
 ---
 

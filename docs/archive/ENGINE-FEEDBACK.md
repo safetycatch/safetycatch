@@ -1,5 +1,7 @@
 # Engine feedback from the tools that use it
 
+> **Archived 17 December 2026.** All 21 issues were fixed in engine 0.1.1 (26 November 2026). Kept as history; current engine issues are on the engine repository's issue tracker and in its [CHANGELOG](https://github.com/safetycatch/safetycatch-engine/blob/main/CHANGELOG.md).
+
 Issues found in `safetycatch-engine` v0.1.0 while building the other tools.
 
 **Status: all 21 fixed in engine 0.1.1 (26 Nov 2026).** The consuming tools were re-tested against 0.1.1; the workarounds they added still work and can be removed in a later clean-up.

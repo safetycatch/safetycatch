@@ -1,5 +1,7 @@
 # SafetyCatch engineering conventions
 
+> Updated 17 December 2026 for the published state of the project. Onboarding steps: [README.md](README.md).
+
 These rules apply to every project in the SafetyCatch suite. They exist so that eight separate repositories still feel like one product, and so that a security tool is itself built securely.
 
 The project name is SafetyCatch (chosen 26 Nov 2026; it replaced the working name "ActionGuard"). Keep the name in one place per project (package name, manifest name, README title) so a future rename stays a search-and-replace.
@@ -25,7 +27,8 @@ The project name is SafetyCatch (chosen 26 Nov 2026; it replaced the working nam
   CHANGELOG.md         Keep a Changelog format, start at 0.1.0
   ROADMAP.md           next milestones, new ideas, known gaps
   THREAT_MODEL.md      assets, attackers, trust boundaries, what is in and out of scope
-  docs/                extra docs (architecture, rule writing, screenshots later)
+  AGENTS.md            rules for coding agents working in this repository (short; links CONTRIBUTING)
+  docs/                ARCHITECTURE.md, PERFORMANCE.md (measured costs), MANUAL_TEST.md (steps that need a real device or browser), and repo-specific docs
   src/                 source
   test/                tests and fixtures
   .github/workflows/ci.yml
@@ -41,13 +44,14 @@ The project name is SafetyCatch (chosen 26 Nov 2026; it replaced the working nam
   - Rust 1.100 is installed (`$HOME/.cargo/bin`) but native builds fail here; do not use it.
 - Node engines field: `">=22.18"`. ESM only (`"type": "module"`).
 - TypeScript: `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` (optional), `verbatimModuleSyntax`, **`erasableSyntaxOnly`** (no `enum`, `namespace`, or constructor parameter properties) so Node can run `.ts` files directly with type stripping.
-- Tests: Node's built-in runner, run directly on TypeScript: `node --test "test/**/*.test.ts"`. Use `node:assert/strict`.
+- Tests: Node's built-in runner, run directly on TypeScript: `node --test --test-concurrency=2 "test/**/*.test.ts"` (the low concurrency keeps memory use down; the clipboard guard also needs `--test-timeout=120000`, see its package.json). Use `node:assert/strict`. **Always pass the glob**: in the engine a bare `node --test` can also run `test/golden/update.ts`, which rewrites the golden file.
 - Bundling (extensions, PWAs, CLIs that need it): `esbuild`.
 - Required npm scripts in every project:
   - `typecheck` = `tsc --noEmit`
   - `test` = node test runner
   - `build` = produce distributable output (dist/ or a packaged extension/PWA)
   - `check` = `node --run typecheck && node --run test && node --run build`. **Must pass before you report done.**
+  - `knip` (unused files, exports and dependencies) runs in every CI; run `node --run knip` locally (never `npx knip`, which fetches the latest knip with a native binding).
   - Timing tests (wall-clock budgets) do not belong in `test`; put them in a separate `perf` script and run them on an idle machine.
   - Each repository has a `pnpm-workspace.yaml` with `allowBuilds:` so dependency install scripts never run unless a package is explicitly allowed.
 
@@ -71,7 +75,7 @@ The project name is SafetyCatch (chosen 26 Nov 2026; it replaced the working nam
 ## 6. Test data safety
 
 - Use defanged domains only: `example.com`, `example.org`, `*.example`, `*.test`, `*.invalid`. Never include live malicious URLs.
-- **Microsoft Defender may quarantine source or test files that contain realistic attack strings** (for example a full ClickFix PowerShell download-and-execute line). Build such samples at runtime from fragments, or store them base64-encoded and decode in the test. If a file disappears or a write fails with a virus error, this is why.
+- **Microsoft Defender may quarantine source or test files that contain realistic attack strings** (for example a full ClickFix PowerShell download-and-execute line). Build such samples at runtime from fragments (the repos use a `¦` marker removed by an `arm()` helper; see the engine CONTRIBUTING), or store them base64-encoded and decode in the test. If a file disappears or a write fails with a virus error, this is why.
 - The same protection **refuses to start a process whose command line contains a realistic attack string** ("Permission denied" when launching `node` with a ClickFix-style argument). Never pass such strings as command-line arguments; assemble them in memory inside the script or test, or feed them through stdin from a file built at runtime. Do not try to bypass or disable the protection.
 - Synthetic fixtures only. No real people's photos, no copyrighted images, no real victims' data. Generate images programmatically where needed.
 
@@ -96,13 +100,14 @@ The project name is SafetyCatch (chosen 26 Nov 2026; it replaced the working nam
 
 ## 10. Git and publishing
 
-- Each project is its own repository: run `git init` in the project folder. **Do not commit, push, publish to npm, or upload to any store.** The owner decides when.
+- Each project is its own public repository under `github.com/safetycatch` (the takedown kit is private). Version tags `v*` trigger the release workflow; web apps deploy by dispatching `deploy-pages.yml` on `main`.
+- Publishing to npm, submitting to extension stores, code signing and organisation settings are the owner's decisions. Rules for coding agents (when to commit and push) are in [AGENTS.md](../../AGENTS.md).
 - Do not touch other projects' folders, except reading `safetycatch-engine`.
 
 ## 11. Definition of done
 
 1. `pnpm run check` passes (typecheck, tests, build), and you report the actual test counts.
 2. README is complete and honest, including Limitations and Network use.
-3. All files in section 2 exist.
+3. All files in section 2 exist, and CHANGELOG, README limitations, SECURITY supported versions and the affected rows of the [traceability matrix](../01-software-requirements/traceability.json) are updated.
 4. ROADMAP.md lists the next milestones and new ideas found during prior-art checks.
 5. No secrets, no live malicious URLs, no real personal data in the repo.

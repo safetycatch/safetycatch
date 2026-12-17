@@ -1,4 +1,4 @@
-# Creates the GitHub repositories described in docs/PUBLISHING.md, with their descriptions and topics.
+# Creates the GitHub repositories described in docs/11-deployment-and-infrastructure/PUBLISHING.md, with their descriptions and topics.
 # Dry run by default: it only prints what it would do. Nothing is created unless you add -Apply.
 #
 # Needs the GitHub CLI (winget install GitHub.cli), then: gh auth login ; gh auth setup-git
@@ -23,7 +23,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$plan = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $root 'docs\PUBLISHING.md')
+$plan = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $root 'docs\11-deployment-and-infrastructure\PUBLISHING.md')
 
 # Folder for each proposed repository, from the "Repositories" table.
 $folders = @{}
@@ -35,7 +35,7 @@ foreach ($m in [regex]::Matches($plan, '(?m)^\| `([^`]+)`[^|]*\| `(safetycatch[a
 $repos = foreach ($m in [regex]::Matches($plan, '(?m)^\*\*(safetycatch[a-z-]*)\*\*[^\r\n]*\r?\n> ([^\r\n]+)\r?\n\r?\nTopics: ([^\r\n]+)')) {
   $proposed = $m.Groups[1].Value
   $folder = $folders[$proposed]
-  if (-not $folder) { throw "No folder listed for $proposed in docs/PUBLISHING.md." }
+  if (-not $folder) { throw "No folder listed for $proposed in docs/11-deployment-and-infrastructure/PUBLISHING.md." }
   [pscustomobject]@{
     Name        = $Brand + $proposed.Substring('safetycatch'.Length)
     Folder      = $(if ($folder -eq 'safetycatch') { $root } else { Join-Path $root $folder })
@@ -44,7 +44,7 @@ $repos = foreach ($m in [regex]::Matches($plan, '(?m)^\*\*(safetycatch[a-z-]*)\*
     Takedown    = ($proposed -eq 'safetycatch-takedown-kit')
   }
 }
-if (@($repos).Count -ne 9) { throw "Expected 9 repositories in docs/PUBLISHING.md, found $(@($repos).Count)." }
+if (@($repos).Count -ne 9) { throw "Expected 9 repositories in docs/11-deployment-and-infrastructure/PUBLISHING.md, found $(@($repos).Count)." }
 
 # Use git.exe by name: on some PCs a stray file called "git" earlier in PATH shadows the real program.
 $git = (Get-Command git.exe -ErrorAction Stop).Source

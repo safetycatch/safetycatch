@@ -1,6 +1,6 @@
 # SafetyCatch suite architecture
 
-Diagrams of the running system: [SYSTEM-FLOW.md](SYSTEM-FLOW.md). Requirements: [SRS.md](SRS.md).
+Diagrams of the running system: [SYSTEM-FLOW.md](../15-diagrams-and-workflows/SYSTEM-FLOW.md) and the [C4 views](../15-diagrams-and-workflows/C4.md). Requirements: [SRS.md](../01-software-requirements/SRS.md). Decisions: [ADRs](../16-architecture-decisions/README.md).
 
 ## The idea in one sentence
 
@@ -41,7 +41,7 @@ Modern scams and data theft succeed at a **moment of action** — pasting a comm
 1. **Action rules** (deterministic, explainable): "this page wrote a PowerShell command to your clipboard", "this QR code links a new device to your account". Hardest for attackers to avoid, because the action is the whole point of the attack.
 2. **Context**: referrer, page title vs domain, trusted-platform hosting, brand impersonation.
 3. **Reputation** (optional): local lists only; any online lookup is opt-in and privacy-preserving.
-4. **Models** (later, optional): tiny on-device models add judgement; never the only control.
+4. **Helper models** (on the device, for preparation only): photo privacy finds faces with MediaPipe BlazeFace, and the scam checker reads text from screenshots with Tesseract (downloaded on request). A model never decides a verdict; the rules do. A second-opinion text model is on hold ([ADR 0016](../16-architecture-decisions/0016-second-opinion-model-on-hold.md)); transformer models were rejected for size ([ADR 0015](../16-architecture-decisions/0015-no-transformer-model.md)).
 
 ## Shared contracts
 

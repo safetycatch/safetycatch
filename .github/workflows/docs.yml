@@ -1,0 +1,82 @@
+# Checks the suite documentation: relative links, and the requirements traceability
+# matrix against the seven public tool repositories (checked out read-only next to
+# the suite, as on the maintainer's machine). The private takedown kit is not checked
+# out; its rows are checked locally only.
+name: Docs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - 'scripts/**'
+      - 'README.md'
+      - 'AGENTS.md'
+      - 'CONTRIBUTING.md'
+      - 'design/README.md'
+      - '.github/workflows/docs.yml'
+  pull_request:
+    paths:
+      - 'docs/**'
+      - 'scripts/**'
+      - 'README.md'
+      - 'AGENTS.md'
+      - 'CONTRIBUTING.md'
+      - 'design/README.md'
+      - '.github/workflows/docs.yml'
+  schedule:
+    - cron: '17 5 * * 1' # weekly: tool repositories change without touching the suite
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Check relative links
+        run: node scripts/check-links.ts
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: safetycatch/safetycatch-engine
+          path: safetycatch-engine
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: safetycatch/safetycatch-browser-extension
+          path: safetycatch-browser-extension
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: safetycatch/safetycatch-scam-checker
+          path: safetycatch-scam-checker
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: safetycatch/safetycatch-clipboard-guard
+          path: safetycatch-clipboard-guard
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: safetycatch/safetycatch-mcp-guard
+          path: safetycatch-mcp-guard
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: safetycatch/safetycatch-photo-privacy
+          path: safetycatch-photo-privacy
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: safetycatch/safetycatch-stalkerware-check
+          path: safetycatch-stalkerware-check
+          persist-credentials: false
+      - name: Check the requirements traceability matrix
+        run: node scripts/check-traceability.ts --ci

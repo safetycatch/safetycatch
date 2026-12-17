@@ -88,6 +88,5 @@ This phase covers the scam checker's verdict card, the extension's warning page 
 
 ## Research notes
 
-The notes behind this plan are in the research folder next to the suite:
-- `research_notes/SafetyCatch growth and design strategy/` — competitors and market, user voice, design and UX, business models.
+The notes behind this plan (competitors and market, user voice, design and UX, business models) are the maintainer's private research notes (not published).
 - Limits: Reddit could not be read directly by our tools, so user-voice findings come from Hacker News, store reviews and consumer bodies. Market-size figures vary widely and are not used for decisions.
