@@ -368,7 +368,10 @@
    "requirement": "The app shall add friction by level: a tap (safe/low), a confirm dialog (medium/unknown, and always for app links), or a tick box plus a 5 s wait (high/critical).",
    "status": "implemented",
    "implementedIn": "`open-policy.frictionFor`; `open-dialog.requestOpen`",
-   "implementationFiles": [],
+   "implementationFiles": [
+    "src/lib/open-policy.ts",
+    "src/app/open-dialog.ts"
+   ],
    "verifiedBy": "policy-history-share.test.ts; smoke \"'Open anyway' is locked…\", \"ticking the box is not enough: there is a wait\"",
    "testFiles": [
     "scripts/smoke.ts",
@@ -667,7 +670,8 @@
    "implementationFiles": [
     "src/app/locales.ts",
     "src/lib/bidi.ts",
-    "src/app/main.ts"
+    "src/app/main.ts",
+    "src/lib/i18n"
    ],
    "verifiedBy": "i18n.test.ts, round4-0.8.test.ts; smoke \"interface is translated…\", \"Arabic: the phone number keeps its digit groups…\"",
    "testFiles": [
@@ -1339,7 +1343,10 @@
    "requirement": "The app shall warn that visible content (signs, places) is not removed, and that iOS may hand over a converted copy.",
    "status": "implemented",
    "implementedIn": "`messages.visibleContentNote`; `format.convertedOnPick`",
-   "implementationFiles": [],
+   "implementationFiles": [
+    "src/lib/messages.ts",
+    "src/lib/format.ts"
+   ],
    "verifiedBy": "smoke \"reminds that the picture itself can still show the place\"; app-logic.test.ts",
    "testFiles": [
     "scripts/smoke-browser.ts"
@@ -1356,7 +1363,9 @@
    "status": "implemented",
    "implementedIn": "`app/i18n.ts useLocale/saveLocale`; `lib/i18n/*`",
    "implementationFiles": [
-    "src/app/i18n.ts"
+    "src/app/i18n.ts",
+    "src/lib/i18n",
+    "src/lib/messages.ts"
    ],
    "verifiedBy": "i18n-0.6.test.ts, round4-0.7.test.ts; smoke \"switching to Arabic sets dir=rtl…\", \"the language choice survives a reload\", \"Arabic: coordinates keep latitude before longitude\"",
    "testFiles": [
@@ -1477,7 +1486,7 @@
    "repo": "safetycatch",
    "requirement": "The site shall make no third-party requests (self-hosted fonts and icons, CSP meta).",
    "status": "implemented",
-   "implementedIn": "`site/src/index.html:6` CSP; `scripts/build.ts sprite/fonts`",
+   "implementedIn": "CSP meta tag in `site/src/index.html`; `site/scripts/build.ts` `sprite`, `fonts`",
    "implementationFiles": [
     "site/src/index.html",
     "site/scripts/build.ts"
@@ -1701,10 +1710,10 @@
    "repo": "safetycatch-engine",
    "requirement": "Inputs shall be coerced to strings and capped at 100,000 characters (4,096 for download names), with `verdict.truncated` set when cut.",
    "status": "implemented",
-   "implementedIn": "`core/text.ts` `capInput`, `MAX_INPUT_CHARS`; `download.ts:87`",
+   "implementedIn": "`core/text.ts` `capInput`, `MAX_INPUT_CHARS`; `analyzeDownloadInternal` caps names at 4,096",
    "implementationFiles": [
     "src/core/text.ts",
-    "src/rules/download.ts"
+    "src/analyzers/download.ts"
    ],
    "verifiedBy": "robustness.test.ts (\"large input is truncated\")",
    "testFiles": [
@@ -1770,14 +1779,11 @@
    "requirement": "Context caps shall limit the level (URL without a high finding → medium; command whose serious findings are only URL findings → medium; educational page → medium, or high when it carries a dangerous command and is not a long article).",
    "status": "implemented",
    "statusNote": "fixed in 0.1.36 (score clamped to the capped band)",
-   "implementedIn": "`url.ts:326`, `command.ts:652`, `page.ts:100-110`, `verdict.ts` `capLevel`/`build`",
+   "implementedIn": "`capLevel` called from `analyzeUrlInternal` (no high finding), `analyzeCommandInternal` (only URL findings serious) and `analyzePageInternal` (`educationalPage`); `core/verdict.ts` `build`",
    "implementationFiles": [
     "src/analyzers/url.ts",
     "src/analyzers/command.ts",
     "src/analyzers/page.ts",
-    "src/rules/url.ts",
-    "src/rules/command.ts",
-    "src/rules/page.ts",
     "src/core/verdict.ts"
    ],
    "verifiedBy": "analyzers.test.ts; round4-0.1.34.test.ts (engine-4); research-0.1.32",
@@ -1862,14 +1868,11 @@
    "repo": "safetycatch-engine",
    "requirement": "Nested analyses shall be depth-limited (URL 2, command 2 layers and 5 payloads, message 2).",
    "status": "partly",
-   "implementedIn": "`url.ts` `MAX_DEPTH`; `command.ts:16-17`; `message.ts` depth",
+   "implementedIn": "`url.ts` `MAX_DEPTH`; `command.ts` `MAX_DEPTH`, `MAX_PAYLOADS`; `analyzeMessageInternal` depth",
    "implementationFiles": [
     "src/analyzers/url.ts",
     "src/analyzers/command.ts",
-    "src/analyzers/message.ts",
-    "src/rules/url.ts",
-    "src/rules/command.ts",
-    "src/rules/message.ts"
+    "src/analyzers/message.ts"
    ],
    "verifiedBy": "analyzers.test.ts \"decodes nested payloads only to a limited depth\" (command); URL and message depth have no dedicated test",
    "testFiles": [
@@ -1886,8 +1889,10 @@
    "repo": "safetycatch-engine",
    "requirement": "Results shall be deterministic for the same input and version.",
    "status": "implemented",
-   "implementedIn": "pure functions",
-   "implementationFiles": [],
+   "implementedIn": "`VerdictBuilder` and the analyzers read no clock, no randomness and no I/O",
+   "implementationFiles": [
+    "src/core/verdict.ts"
+   ],
    "verifiedBy": "robustness.test.ts (\"determinism\"); golden",
    "testFiles": [
     "test/golden.test.ts",
@@ -1899,7 +1904,7 @@
    "documentedIn": "README \"Golden outputs\"",
    "testKeywords": [
     "every verdict matches",
-    "determinism"
+    "describe('determinism'"
    ]
   },
   {
@@ -1950,7 +1955,7 @@
    "implementationFiles": [
     "src/version.ts"
    ],
-   "verifiedBy": "api.test.ts (version check, per `version.ts:5` comment)",
+   "verifiedBy": "api.test.ts (version check)",
    "testFiles": [
     "test/api.test.ts"
    ],
@@ -1988,10 +1993,9 @@
    "repo": "safetycatch-engine",
    "requirement": "IP hosts, private IPs and disguised numeric hosts shall be flagged.",
    "status": "implemented",
-   "implementedIn": "`url.ts:283-290`; `core/domain.ts` `hostInfo`",
+   "implementedIn": "`analyzeUrlInternal` (IP, private-IP and obfuscated-IP checks); `core/domain.ts` `hostInfo`",
    "implementationFiles": [
     "src/analyzers/url.ts",
-    "src/rules/url.ts",
     "src/core/domain.ts"
    ],
    "verifiedBy": "rule cases; core.test.ts (\"domains\")",
@@ -2010,10 +2014,9 @@
    "repo": "safetycatch-engine",
    "requirement": "The `user@host` trick, percent-encoded hosts, unusual ports, very long URLs and hidden characters shall be flagged.",
    "status": "implemented",
-   "implementedIn": "`url.ts:197-198, 266-274`",
+   "implementedIn": "`analyzeUrlInternal` (user@host, port, percent-encoded host, length, hidden characters); `checkStructure`",
    "implementationFiles": [
-    "src/analyzers/url.ts",
-    "src/rules/url.ts"
+    "src/analyzers/url.ts"
    ],
    "verifiedBy": "rule cases",
    "testFiles": [
@@ -2122,10 +2125,9 @@
    "repo": "safetycatch-engine",
    "requirement": "Links on user-content platforms (AI chat shares, site builders, docs/forms, tunnels, IPFS incl. bare content ids) shall be reported.",
    "status": "implemented",
-   "implementedIn": "`url.ts:292-305`, `ipfsContentId`; `brand-match.ts` `platformOf`",
+   "implementedIn": "`analyzeUrlInternal` with `platformOf` and `ipfsContentId`; `brand-match.ts` `platformOf`",
    "implementationFiles": [
     "src/analyzers/url.ts",
-    "src/rules/url.ts",
     "src/core/brand-match.ts"
    ],
    "verifiedBy": "rule cases; research-0.1.15",
@@ -2144,11 +2146,9 @@
    "repo": "safetycatch-engine",
    "requirement": "Copied identity-provider sign-in paths on non-official hosts (AiTM kits) shall be flagged.",
    "status": "implemented",
-   "implementedIn": "`url.ts:307-315`; `rules/auth.ts` `IDP_PATH_SIGNATURES`",
+   "implementedIn": "`analyzeUrlInternal` matching `IDP_PATH_SIGNATURES` on hosts that fail `isOfficialFor`",
    "implementationFiles": [
     "src/analyzers/url.ts",
-    "src/analyzers/auth.ts",
-    "src/rules/url.ts",
     "src/rules/auth.ts"
    ],
    "verifiedBy": "rule cases",
@@ -2227,9 +2227,10 @@
    "requirement": "`ctx.referrer` is accepted but reserved: it shall not influence the URL verdict until a design for it exists.",
    "status": "planned",
    "statusNote": "documented as reserved in 0.1.36; `url --referrer` removed from the CLI help",
-   "implementedIn": "none: not read in `url.ts`",
+   "implementedIn": "`UrlContext` documents `referrer` as reserved; `analyzeUrlInternal` does not read it",
    "implementationFiles": [
-    "src/rules/url.ts"
+    "src/types.ts",
+    "src/analyzers/url.ts"
    ],
    "verifiedBy": "none",
    "testFiles": [],
@@ -2243,9 +2244,9 @@
    "repo": "safetycatch-engine",
    "requirement": "Brand findings shall carry `params.official` and `meta.brand` so the real address can be shown.",
    "status": "implemented",
-   "implementedIn": "`url.ts` `bp`",
+   "implementedIn": "`url.ts` `bp` (sets `params.official` and `meta.brand`)",
    "implementationFiles": [
-    "src/rules/url.ts"
+    "src/analyzers/url.ts"
    ],
    "verifiedBy": "fixes-0.1.1 (issue 8)",
    "testFiles": [
@@ -2306,8 +2307,9 @@
    "repo": "safetycatch-engine",
    "requirement": "Windows LOLBins (mshta, rundll32, regsvr32, certutil, bitsadmin, msiexec, conhost, finger, forfiles), WebDAV/UNC hosts and DNS payloads shall be detected.",
    "status": "implemented",
-   "implementedIn": "`rules/command.ts`; `command.ts:573-584`",
+   "implementedIn": "`analyzeCommandInternal` applies the LOLBin and DNS patterns of `rules/command.ts`; `UNC_HOST_RE` for WebDAV/UNC hosts",
    "implementationFiles": [
+    "src/analyzers/command.ts",
     "src/rules/command.ts"
    ],
    "verifiedBy": "rule cases",
@@ -2346,8 +2348,9 @@
    "repo": "safetycatch-engine",
    "requirement": "Disguises (padding, fake path comments, invisible characters, fake \"I am not a robot\" text, quotes inside a shell name) shall be detected.",
    "status": "implemented",
-   "implementedIn": "`command.ts:482-505`",
+   "implementedIn": "`deobfuscateCommand`, `unquoteShellWords`, `PADDING_RE` in `analyzeCommandInternal`",
    "implementationFiles": [
+    "src/analyzers/command.ts",
     "src/rules/command.ts"
    ],
    "verifiedBy": "rule cases; round4 engine-3",
@@ -2429,8 +2432,9 @@
    "repo": "safetycatch-engine",
    "requirement": "ClickFix / FileFix / ConsentFix instructions (Win+R, Win+X, Ctrl+V, Terminal, Explorer bar, \"verify you are human\", fake errors, copy buttons) shall be detected in 11 languages.",
    "status": "implemented",
-   "implementedIn": "`rules/page.ts` `PAGE_RULES`; `page.ts`",
+   "implementedIn": "`analyzePageInternal` with `PAGE_RULES` (`rules/page.ts`)",
    "implementationFiles": [
+    "src/analyzers/page.ts",
     "src/rules/page.ts"
    ],
    "verifiedBy": "rule cases; analyzers.test.ts",
@@ -2471,9 +2475,10 @@
    "repo": "safetycatch-engine",
    "requirement": "Instructions on a user-content host (`ctx.url`) shall be reported.",
    "status": "implemented",
-   "implementedIn": "`page.ts:75-81`",
+   "implementedIn": "`analyzePageInternal` reports instructions when `platformOf(ctx.url)` names a user-content platform",
    "implementationFiles": [
-    "src/rules/page.ts"
+    "src/analyzers/page.ts",
+    "src/core/brand-match.ts"
    ],
    "verifiedBy": "analyzers.test.ts",
    "testFiles": [
@@ -2482,15 +2487,19 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "README"
+   "documentedIn": "README",
+   "testKeywords": [
+    "shared ai chat pages raise instructions"
+   ]
   },
   {
    "id": "ENG-PAGE-04",
    "repo": "safetycatch-engine",
    "requirement": "\"Download and run\" steps and warning bypasses shall be detected; high only with a lure.",
    "status": "implemented",
-   "implementedIn": "`rules/page.ts` (`page.combo.download-lure`)",
+   "implementedIn": "`analyzePageInternal`; `rules/page.ts` (`page.combo.download-lure`)",
    "implementationFiles": [
+    "src/analyzers/page.ts",
     "src/rules/page.ts"
    ],
    "verifiedBy": "fixes-0.1.1 (issue 13)",
@@ -2532,13 +2541,16 @@
    "requirement": "Pages that read like security articles shall be capped (medium; high when a short page carries a dangerous command).",
    "status": "implemented",
    "statusNote": "fixed in 0.1.36 (score clamp; README states the medium/high cap)",
-   "implementedIn": "`page.ts:84-110`",
+   "implementedIn": "`analyzePageInternal`: `educationalPage` from `EDUCATIONAL_PATTERNS` and `STRONG_EDUCATIONAL`, then `capLevel`",
    "implementationFiles": [
+    "src/analyzers/page.ts",
     "src/rules/page.ts"
    ],
-   "verifiedBy": "research-0.1.32; round4 engine-4",
+   "verifiedBy": "research-0.1.32 (page.educational); round4-0.1.34 (engine-4); limits-0.1.36",
    "testFiles": [
-    "test/limits-0.1.36.test.ts"
+    "test/limits-0.1.36.test.ts",
+    "test/research-0.1.32.test.ts",
+    "test/round4-0.1.34.test.ts"
    ],
    "verification": [
     "test"
@@ -2571,8 +2583,9 @@
    "repo": "safetycatch-engine",
    "requirement": "OAuth consent links shall be scored by a ~100-entry risky-scope table, offline_access combos, admin consent, `prompt=consent`, implicit tokens, throwaway redirect URIs and first-party client abuse.",
    "status": "implemented",
-   "implementedIn": "`auth.ts`; `rules/auth.ts` `SCOPE_RISKS`, `FIRST_PARTY_CLIENTS`",
+   "implementedIn": "`analyzeAuthInternal` scores scopes with `SCOPE_RISKS` and `FIRST_PARTY_CLIENTS` (`rules/auth.ts`)",
    "implementationFiles": [
+    "src/analyzers/auth.ts",
     "src/rules/auth.ts"
    ],
    "verifiedBy": "rule cases",
@@ -2668,8 +2681,9 @@
    "repo": "safetycatch-engine",
    "requirement": "EMVCo merchant QR and Pix shall be parsed with CRC check.",
    "status": "implemented",
-   "implementedIn": "`qr.ts`",
+   "implementedIn": "`parseEmv`, `crc16Ccitt`",
    "implementationFiles": [
+    "src/analyzers/qr.ts",
     "src/rules/qr.ts"
    ],
    "verifiedBy": "rule cases",
@@ -2687,8 +2701,9 @@
    "repo": "safetycatch-engine",
    "requirement": "Crypto URIs (bitcoin, ethereum approve, Solana Pay requests), WalletConnect, otpauth and authenticator exports shall be classified.",
    "status": "implemented",
-   "implementedIn": "`qr.ts`",
+   "implementedIn": "`analyzeQrInternal` with `CRYPTO_SCHEMES` and `APPROVAL_METHODS`",
    "implementationFiles": [
+    "src/analyzers/qr.ts",
     "src/rules/qr.ts"
    ],
    "verifiedBy": "rule cases",
@@ -2706,7 +2721,7 @@
    "repo": "safetycatch-engine",
    "requirement": "Web links shall go through URL and auth checks (device-code from QR = high); dangerous schemes high/critical; plain text checked as a message.",
    "status": "implemented",
-   "implementedIn": "`qr.ts:356-456`",
+   "implementedIn": "`analyzeQrUrl` (through `analyzeUrlInternal` and `analyzeAuthInternal`); plain text through the message analyzer",
    "implementationFiles": [
     "src/analyzers/qr.ts",
     "src/rules/qr.ts"
@@ -2769,7 +2784,7 @@
    "requirement": "`redacted` shall replace every detected value at or above `redactMinSeverity` with `[REDACTED:<type>]`, keeping quotes.",
    "status": "implemented",
    "statusNote": "fixed in 0.1.36 (every match within work bounds; meta.redactionCapped)",
-   "implementedIn": "`secrets.ts:397-406`",
+   "implementedIn": "`scanSecretsInternal` builds `redacted` from findings at or above `redactMinSeverity`",
    "implementationFiles": [
     "src/analyzers/secrets.ts",
     "src/rules/secrets.ts"
@@ -2835,7 +2850,7 @@
    "repo": "safetycatch-engine",
    "requirement": "Anonymous file hosts, Discord CDN, ad-click referrers, lure and crack names, password-in-name archives, HTML smuggling and plain-http programs shall be flagged.",
    "status": "implemented",
-   "implementedIn": "`download.ts:117-172`",
+   "implementedIn": "`analyzeDownloadInternal`, `isAdClick`, `PASSWORD_NAME_RE`",
    "implementationFiles": [
     "src/analyzers/download.ts",
     "src/rules/download.ts"
@@ -2901,11 +2916,13 @@
    "repo": "safetycatch-engine",
    "requirement": "A message speaking as a brand whose link goes elsewhere, and a sender address that does not match the claimed brand, shall be flagged.",
    "status": "implemented",
-   "implementedIn": "`message.ts:102-147`",
+   "implementedIn": "`analyzeMessageInternal` with `brandsClaimedInText` and `isOfficialFor` (link and sender checks)",
    "implementationFiles": [
+    "src/analyzers/message.ts",
+    "src/core/brand-match.ts",
     "src/rules/message.ts"
    ],
-   "verifiedBy": "rule cases; research-0.1.18",
+   "verifiedBy": "rule cases (msg.brand-link-mismatch, msg.sender-mismatch); research-0.1.18",
    "testFiles": [
     "test/rules.test.ts",
     "test/rule-cases.ts"
@@ -2920,8 +2937,9 @@
    "repo": "safetycatch-engine",
    "requirement": "Hidden characters and mixed-alphabet words shall be flagged.",
    "status": "implemented",
-   "implementedIn": "`message.ts:45-65`",
+   "implementedIn": "`HIDDEN_IN_WORD_RE`, `LOOKALIKE_SCRIPTS` in `analyzeMessageInternal`",
    "implementationFiles": [
+    "src/analyzers/message.ts",
     "src/rules/message.ts"
    ],
    "verifiedBy": "rule cases",
@@ -2958,8 +2976,9 @@
    "repo": "safetycatch-engine",
    "requirement": "Honest \"collect at the post office\" notices without an ask shall stay low.",
    "status": "implemented",
-   "implementedIn": "`message.ts:159-166`",
+   "implementedIn": "`PICKUP_RE` and `PARCEL_ASK_RE` in `analyzeMessageInternal`",
    "implementationFiles": [
+    "src/analyzers/message.ts",
     "src/rules/message.ts"
    ],
    "verifiedBy": "research-0.1.28",
@@ -3017,7 +3036,7 @@
    "implementationFiles": [
     "src/i18n/index.ts"
    ],
-   "verifiedBy": "i18n.test.ts:69-86",
+   "verifiedBy": "i18n.test.ts (exported helpers)",
    "testFiles": [
     "test/i18n.test.ts"
    ],
@@ -3038,7 +3057,7 @@
    "implementationFiles": [
     "src/rules/catalog.ts"
    ],
-   "verifiedBy": "api.test.ts:63",
+   "verifiedBy": "api.test.ts (listRules)",
    "testFiles": [
     "test/api.test.ts"
    ],
@@ -3067,7 +3086,8 @@
    ],
    "documentedIn": "docs/RULES.md",
    "testKeywords": [
-    "neg:"
+    "weights sit inside their severity band",
+    "positive and negative examples for every rule"
    ]
   },
   {
@@ -3112,7 +3132,10 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "README \"CLI\""
+   "documentedIn": "README \"CLI\"",
+   "testKeywords": [
+    "safetycatch cli"
+   ]
   },
   {
    "id": "ENG-BLD-01",
@@ -3170,12 +3193,12 @@
    "repo": "safetycatch-browser-extension",
    "requirement": "The extension shall hook the page-world clipboard write APIs (`Clipboard.writeText`, `write`, `execCommand` copy/cut, `DataTransfer.setData`, `DataTransferItemList.add`) in every frame at document_start, holding them on references taken before page scripts run.",
    "status": "implemented",
-   "implementedIn": "`src/content/main-hooks.ts` `installHooks` :38, `makeWriteText` :290, `makeWrite` :357, `makeExec` :445+, hook list :649-667; manifest `scripts/manifest.ts:80`",
+   "implementedIn": "`src/content/main-hooks.ts` `installHooks` with `makeWriteText`, `makeWrite`, `makeExec`; manifest `buildManifest` (`content_scripts`)",
    "implementationFiles": [
     "src/content/main-hooks.ts",
     "scripts/manifest.ts"
    ],
-   "verifiedBy": "`test/hooks.test.ts`, `test/audit-0.15.test.ts`, `test/push-lure.test.ts`; smoke \"paste guard\" :683",
+   "verifiedBy": "`test/hooks.test.ts`, `test/audit-0.15.test.ts`, `test/push-lure.test.ts`; smoke \"paste guard\"",
    "testFiles": [
     "scripts/smoke.ts",
     "test/hooks.test.ts",
@@ -3192,14 +3215,14 @@
    "repo": "safetycatch-browser-extension",
    "requirement": "Copied text that the engine rates as dangerous shall be replaced on the clipboard by a harmless note before it can be pasted, and a full-page warning shall show the command as text.",
    "status": "implemented",
-   "implementedIn": "`isolated.ts` `guardWrite` :422, `act` :439, `presentBlock` :363; `core.ts` `checkClipboard` :328; `decisions.ts` `decidePaste` :38; `models.ts` `pasteBlockModel` :83",
+   "implementedIn": "`isolated.ts` `guardWrite`, `act`, `presentBlock`; `core.ts` `checkClipboard`; `decisions.ts` `decidePaste`; `models.ts` `pasteBlockModel`",
    "implementationFiles": [
     "src/content/isolated.ts",
     "src/background/core.ts",
     "src/shared/decisions.ts",
     "src/background/models.ts"
    ],
-   "verifiedBy": "`test/core.test.ts`, `test/decisions.test.ts`; smoke \"paste guard\" :683, \"paste guard on a plain-http page\" :819",
+   "verifiedBy": "`test/core.test.ts`, `test/decisions.test.ts`; smoke \"paste guard\", \"paste guard on a plain-http page\"",
    "testFiles": [
     "scripts/smoke.ts",
     "test/core.test.ts",
@@ -3215,12 +3238,12 @@
    "repo": "safetycatch-browser-extension",
    "requirement": "Restoring a blocked command shall need a 1.5 s press-and-hold or a typed word, never a single click.",
    "status": "implemented",
-   "implementedIn": "`src/content/ui.ts` `startHold` :340-351, `route` :358+; `src/shared/friction.ts` HOLD_MS :9",
+   "implementedIn": "`src/content/ui.ts` `startHold`, `route`; `src/shared/friction.ts` `HOLD_MS`",
    "implementationFiles": [
     "src/content/ui.ts",
     "src/shared/friction.ts"
    ],
-   "verifiedBy": "`test/basics.test.ts` (friction); smoke :709, :712",
+   "verifiedBy": "`test/basics.test.ts` (friction); smoke \"a short press on the hold button does nothing\", \"press-and-hold restores the command and closes the warning\"",
    "testFiles": [
     "scripts/smoke.ts",
     "test/basics.test.ts"
@@ -3235,14 +3258,14 @@
    "repo": "safetycatch-browser-extension",
    "requirement": "Copies made through synchronous paths (Ctrl+C of a selection, copy handlers, execCommand) shall be checked from the observed candidates, and the page's choice of text (programmatic, hijack, selection) shall set how strict the decision is.",
    "status": "implemented",
-   "implementedIn": "`isolated.ts` `onCopyCapture` :524, `onCopyBubble` :558, `settleCopy` :517; `src/shared/copytrack.ts`; `decidePaste` :38",
+   "implementedIn": "`isolated.ts` `onCopyCapture`, `onCopyBubble`, `settleCopy`; `src/shared/copytrack.ts`; `decidePaste`",
    "implementationFiles": [
     "src/content/isolated.ts",
     "src/shared/copytrack.ts",
     "src/background/core.ts",
     "src/shared/decisions.ts"
    ],
-   "verifiedBy": "`test/core.test.ts`, `test/decisions.test.ts`; smoke \"paste guard\" (six techniques, :723), \"benign copy\" :839",
+   "verifiedBy": "`test/core.test.ts`, `test/decisions.test.ts`; smoke \"paste guard\" (six techniques), \"benign copy\"",
    "testFiles": [
     "scripts/smoke.ts",
     "test/core.test.ts",
@@ -3259,12 +3282,12 @@
    "requirement": "A clipboard change that matches no announced write (made behind the hooks) shall trigger a check of the page's instructions and neutralisation when the page shows paste-and-run steps (Chromium only).",
    "status": "partly",
    "statusNote": "not in Firefox or on http",
-   "implementedIn": "`isolated.ts` `onClipboardChange` :307, `silentChange` :328; `src/shared/clip-ledger.ts`",
+   "implementedIn": "`isolated.ts` `onClipboardChange`, `silentChange`; `src/shared/clip-ledger.ts`",
    "implementationFiles": [
     "src/content/isolated.ts",
     "src/shared/clip-ledger.ts"
    ],
-   "verifiedBy": "`test/clip-ledger.test.ts`; smoke \"paste guard: a copy made behind the hooks\" :745",
+   "verifiedBy": "`test/clip-ledger.test.ts`; smoke \"paste guard: a copy made behind the hooks\"",
    "testFiles": [
     "scripts/smoke.ts",
     "test/clip-ledger.test.ts"
@@ -3279,7 +3302,7 @@
    "repo": "safetycatch-browser-extension",
    "requirement": "The hook shall re-install itself when a page puts a native function back, mark the page as tampering and make later decisions stricter.",
    "status": "implemented",
-   "implementedIn": "`main-hooks.ts` `verify` :125-140; `isolated.ts` `onUp` case 't' :620-623, `backstop` :449",
+   "implementedIn": "`main-hooks.ts` `verify`; `isolated.ts` `onUp` case 't', `backstop`",
    "implementationFiles": [
     "src/content/main-hooks.ts",
     "src/content/isolated.ts"
@@ -3299,11 +3322,11 @@
    "requirement": "New same-origin frames and windows (`contentWindow` getters, `window.open`) shall get the hooks when the page first reaches them.",
    "status": "partly",
    "statusNote": "window[0] race documented",
-   "implementedIn": "`main-hooks.ts` :555-640 (getter wrap, `window.open`)",
+   "implementedIn": "`main-hooks.ts` (getter wrap, `window.open`)",
    "implementationFiles": [
     "src/content/main-hooks.ts"
    ],
-   "verifiedBy": "`test/hooks.test.ts`; smoke \"clipboard function taken from a new window\" :781, \"written from a new window\" :801",
+   "verifiedBy": "`test/hooks.test.ts`; smoke \"clipboard function taken from a new window\", \"written from a new window\"",
    "testFiles": [
     "scripts/smoke.ts",
     "test/hooks.test.ts"
@@ -3319,7 +3342,7 @@
    "requirement": "When the service worker cannot answer, copied text that looks like a fetch-or-hide command shall still be blocked, and other text shall get a \"could not check\" notice. It shall never be treated as safe.",
    "status": "implemented",
    "statusNote": "see finding F1",
-   "implementedIn": "`isolated.ts` `evaluate` :409-420, `localModel` :144; `prefilter.ts` `looksRunnable` :57",
+   "implementedIn": "`isolated.ts` `evaluate`, `localModel`; `prefilter.ts` `looksRunnable`",
    "implementationFiles": [
     "src/content/isolated.ts",
     "src/shared/prefilter.ts"
@@ -3343,7 +3366,7 @@
    "requirement": "Checks shall be rate-limited per frame (30 per minute), and identical writes within 5 s shall reuse one verdict.",
    "status": "implemented",
    "statusNote": "tested since 0.16.0 (content-gates.ts); since 0.16.2 a write already on the clipboard when the budget is spent is taken off again (paste-flow.ts, EXT-F1)",
-   "implementedIn": "`isolated.ts` `underRateLimit` :401, `guardWrite` :422-437",
+   "implementedIn": "`isolated.ts` `underRateLimit`, `guardWrite`",
    "implementationFiles": [
     "src/content/isolated.ts",
     "src/shared/content-gates.ts",
@@ -3364,7 +3387,7 @@
    "repo": "safetycatch-browser-extension",
    "requirement": "The page-world and isolated scripts shall talk over a CustomEvent channel named with a 128-bit random token. The handshake shall complete at document_start, and an undeliverable write shall be refused after about 6 s.",
    "status": "implemented",
-   "implementedIn": "`src/shared/channel.ts`; `src/content/channel-iso.ts` :31-85; `main-hooks.ts` `gate` :238",
+   "implementedIn": "`src/shared/channel.ts`; `src/content/channel-iso.ts`; `main-hooks.ts` `gate`",
    "implementationFiles": [
     "src/shared/channel.ts",
     "src/content/channel-iso.ts",
@@ -3385,14 +3408,14 @@
    "repo": "safetycatch-browser-extension",
    "requirement": "Opening a device-code or OAuth consent page shall show a banner, or a full-page warning when the arrival is from outside the browser or from another site; continuing shall need a hold.",
    "status": "implemented",
-   "implementedIn": "`isolated.ts` `checkAuth` :1114; `core.ts` `checkAuth` :398-455; `decisions.ts` `decideAuth`; `models.ts` `authModel` :219",
+   "implementedIn": "`isolated.ts` `checkAuth`; `core.ts` `checkAuth`; `decisions.ts` `decideAuth`; `models.ts` `authModel`",
    "implementationFiles": [
     "src/content/isolated.ts",
     "src/background/core.ts",
     "src/shared/decisions.ts",
     "src/background/models.ts"
    ],
-   "verifiedBy": "`test/core.test.ts`, `test/decisions.test.ts`, `test/navchain.test.ts`; smoke \"device-code page\" :991",
+   "verifiedBy": "`test/core.test.ts`, `test/decisions.test.ts`, `test/navchain.test.ts`; smoke \"device-code page\"",
    "testFiles": [
     "scripts/smoke.ts",
     "test/core.test.ts",
@@ -3412,7 +3435,7 @@
    "repo": "safetycatch-browser-extension",
    "requirement": "An OAuth consent page whose redirect goes to a loopback address and that was reached from a website shall get a full-page warning (ConsentFix lure side).",
    "status": "implemented",
-   "implementedIn": "`core.ts` :439-446; `src/shared/signin-code.ts` `hasLoopbackRedirect`",
+   "implementedIn": "`core.ts`; `src/shared/signin-code.ts` `hasLoopbackRedirect`",
    "implementationFiles": [
     "src/background/core.ts",
     "src/shared/signin-code.ts"
@@ -3432,13 +3455,13 @@
    "repo": "safetycatch-browser-extension",
    "requirement": "A page that copies a device-code-shaped text and points at a device-code page shall get a banner, and the device page shall name that site as the source of the code for 15 minutes.",
    "status": "implemented",
-   "implementedIn": "`isolated.ts` `codeHandout` :504; `core.ts` `codeHandout` :461, `checkAuth` :420-435; `src/shared/user-code.ts`",
+   "implementedIn": "`isolated.ts` `codeHandout`; `core.ts` `codeHandout`, `checkAuth`; `src/shared/user-code.ts`",
    "implementationFiles": [
     "src/content/isolated.ts",
     "src/background/core.ts",
     "src/shared/user-code.ts"
    ],
-   "verifiedBy": "`test/user-code.test.ts`; smoke \"device-code lure page\" :1015",
+   "verifiedBy": "`test/user-code.test.ts`; smoke \"device-code lure page\"",
    "testFiles": [
     "scripts/smoke.ts",
     "test/user-code.test.ts"
@@ -3453,13 +3476,13 @@
    "repo": "safetycatch-browser-extension",
    "requirement": "Pasting, dropping or reading (readText/read) a sign-in address with a one-time code on a non-loopback site shall be held back and need confirmation (\"ConsentFix\").",
    "status": "implemented",
-   "implementedIn": "`isolated.ts` `codePasteBlocks` :717, `readGate` :747, `onDrop` :766, `onPaste` :789; `main-hooks.ts` `makeReadText` :305, `makeRead` :322; `core.ts` `checkCodePaste` :625",
+   "implementedIn": "`isolated.ts` `codePasteBlocks`, `readGate`, `onDrop`, `onPaste`; `main-hooks.ts` `makeReadText`, `makeRead`; `core.ts` `checkCodePaste`",
    "implementationFiles": [
     "src/content/isolated.ts",
     "src/content/main-hooks.ts",
     "src/background/core.ts"
    ],
-   "verifiedBy": "`test/sign-in-tricks.test.ts`, `test/audit-0.14.test.ts`; smoke \"sign-in address paste (ConsentFix)\" :1188",
+   "verifiedBy": "`test/sign-in-tricks.test.ts`, `test/audit-0.14.test.ts`; smoke \"sign-in address paste (ConsentFix)\"",
    "testFiles": [
     "scripts/smoke.ts",
     "test/sign-in-tricks.test.ts",
@@ -3479,13 +3502,13 @@
    "repo": "safetycatch-browser-extension",
    "requirement": "A look-alike sign-in page shall get a banner at once and a full-page warning when the password box is focused, typed into or filled, and typing shall be stopped until the person decides.",
    "status": "implemented",
-   "implementedIn": "`isolated.ts` `checkLogin` :900, `loginBlocks` :939, `onFill` :968, `scanForPassword` :986; `core.ts` `checkLogin` :377; `decideLogin`; `models.ts` `loginModel` :159",
+   "implementedIn": "`isolated.ts` `checkLogin`, `loginBlocks`, `onFill`, `scanForPassword`; `core.ts` `checkLogin`; `decideLogin`; `models.ts` `loginModel`",
    "implementationFiles": [
     "src/content/isolated.ts",
     "src/background/core.ts",
     "src/background/models.ts"
    ],
-   "verifiedBy": "`test/core.test.ts`, `test/decisions.test.ts`; smoke \"look-alike sign-in\" :861",
+   "verifiedBy": "`test/core.test.ts`, `test/decisions.test.ts`; smoke \"look-alike sign-in\"",
    "testFiles": [
     "scripts/smoke.ts",
     "test/core.test.ts",
@@ -3501,12 +3524,12 @@
    "repo": "safetycatch-browser-extension",
    "requirement": "A sign-in form inside a cross-origin frame shall be judged by the frame's own address, with the warning drawn by the top frame.",
    "status": "implemented",
-   "implementedIn": "`core.ts` :381-384; `isolated.ts` :908, `onFrameField` :1542",
+   "implementedIn": "`core.ts`; `isolated.ts`, `onFrameField`",
    "implementationFiles": [
     "src/background/core.ts",
     "src/content/isolated.ts"
    ],
-   "verifiedBy": "`test/audit-0.14.test.ts`; smoke \"sign-in form inside a frame\" :1118",
+   "verifiedBy": "`test/audit-0.14.test.ts`; smoke \"sign-in form inside a frame\"",
    "testFiles": [
     "scripts/smoke.ts",
     "test/audit-0.14.test.ts"
@@ -3521,13 +3544,13 @@
    "repo": "safetycatch-browser-extension",
    "requirement": "A sign-in window drawn inside the page with a text-only address bar of a well-known sign-in site shall get a full-page warning, and an unlisted address shall get a banner.",
    "status": "implemented",
-   "implementedIn": "`isolated.ts` `findFakeWindow` :1054, `layerTexts` :1009, `scanForWindow` :1074; `src/shared/drawn-window.ts`; `core.ts` `checkWindow` :601",
+   "implementedIn": "`isolated.ts` `findFakeWindow`, `layerTexts`, `scanForWindow`; `src/shared/drawn-window.ts`; `core.ts` `checkWindow`",
    "implementationFiles": [
     "src/content/isolated.ts",
     "src/shared/drawn-window.ts",
     "src/background/core.ts"
    ],
-   "verifiedBy": "`test/sign-in-tricks.test.ts`, `test/audit-0.14.test.ts`; smoke \"fake sign-in window\" :1082, :1092",
+   "verifiedBy": "`test/sign-in-tricks.test.ts`, `test/audit-0.14.test.ts`; smoke \"fake sign-in window\"",
    "testFiles": [
     "scripts/smoke.ts",
     "test/sign-in-tricks.test.ts",
@@ -3543,13 +3566,13 @@
    "repo": "safetycatch-browser-extension",
    "requirement": "On publish-anything platforms, pages with paste, run or download instructions shall get a calm notice, or a stronger one for known lures; nothing shall be blocked.",
    "status": "implemented",
-   "implementedIn": "`isolated.ts` `checkLure` :1144; `core.ts` `checkPage` :484; `decideLure`; `src/shared/platform-hints.ts`",
+   "implementedIn": "`isolated.ts` `checkLure`; `core.ts` `checkPage`; `decideLure`; `src/shared/platform-hints.ts`",
    "implementationFiles": [
     "src/content/isolated.ts",
     "src/background/core.ts",
     "src/shared/platform-hints.ts"
    ],
-   "verifiedBy": "`test/core.test.ts`, `test/decisions.test.ts`, `test/prefilter.test.ts`; smoke \"platform lure\" :1393",
+   "verifiedBy": "`test/core.test.ts`, `test/decisions.test.ts`, `test/prefilter.test.ts`; smoke \"platform lure\"",
    "testFiles": [
     "scripts/smoke.ts",
     "test/core.test.ts",
@@ -3567,14 +3590,14 @@
    "requirement": "Pasting text with secrets into a listed AI chat site shall be held, with a default of pasting the redacted text; pasting everything shall need a hold.",
    "status": "implemented",
    "statusNote": "fixed in 0.16.0 (policy honoured in the content script, EXT-F2)",
-   "implementedIn": "`isolated.ts` `onPaste` :789-858, `aiActive` :679; `core.ts` `checkSecrets` :637; `models.ts` `aiPasteModel` :407",
+   "implementedIn": "`isolated.ts` `onPaste`, `aiActive`; `core.ts` `checkSecrets`; `models.ts` `aiPasteModel`",
    "implementationFiles": [
     "src/content/isolated.ts",
     "src/background/core.ts",
     "src/background/models.ts",
     "src/shared/content-gates.ts"
    ],
-   "verifiedBy": "`test/core.test.ts`, `test/prefilter.test.ts`, `test/audit-0.11.test.ts`; smoke \"AI-chat paste guard\" :902",
+   "verifiedBy": "`test/core.test.ts`, `test/prefilter.test.ts`, `test/audit-0.11.test.ts`; smoke \"AI-chat paste guard\"",
    "testFiles": [
     "scripts/smoke.ts",
     "test/core.test.ts",
@@ -3595,12 +3618,12 @@
    "repo": "safetycatch-browser-extension",
    "requirement": "The person shall be able to edit the AI chat site list (up to 100 entries) and reset it to the defaults.",
    "status": "implemented",
-   "implementedIn": "`src/pages/options.ts` :205-222; `settings.ts` `sanitizeAiSites` :62",
+   "implementedIn": "`src/pages/options.ts`; `settings.ts` `sanitizeAiSites`",
    "implementationFiles": [
     "src/pages/options.ts",
     "src/shared/settings.ts"
    ],
-   "verifiedBy": "`test/settings.test.ts`; smoke :912",
+   "verifiedBy": "`test/settings.test.ts`; smoke",
    "testFiles": [
     "scripts/smoke.ts",
     "test/settings.test.ts"
@@ -3619,14 +3642,14 @@
    "requirement": "A risky download shall be paused, and a prompt window shall offer a safe default (cancel or delete); continuing shall need a hold.",
    "status": "implemented",
    "statusNote": "see F5",
-   "implementedIn": "`service-worker.ts` `onDownload` :184-208; `core.ts` `downloadSeen` :798, `downloadInfo` :833, `downloadChoice` :844; `src/pages/download.ts`; `src/shared/downloads.ts` `opsForChoice`",
+   "implementedIn": "`service-worker.ts` `onDownload`; `core.ts` `downloadSeen`, `downloadInfo`, `downloadChoice`; `src/pages/download.ts`; `src/shared/downloads.ts` `opsForChoice`",
    "implementationFiles": [
     "src/background/service-worker.ts",
     "src/background/core.ts",
     "src/pages/download.ts",
     "src/shared/downloads.ts"
    ],
-   "verifiedBy": "`test/core.test.ts`, `test/protocol.test.ts`, `test/engine-0.1.31.test.ts`; smoke \"risky download\" :947",
+   "verifiedBy": "`test/core.test.ts`, `test/protocol.test.ts`, `test/engine-0.1.31.test.ts`; smoke \"risky download\"",
    "testFiles": [
     "scripts/smoke.ts",
     "test/core.test.ts",
@@ -3642,13 +3665,13 @@
    "repo": "safetycatch-browser-extension",
    "requirement": "A fake \"computer locked, call this number\" page shall get a banner, or a full-page warning when it traps the screen, pointer or keyboard or plays sound. The warning shall release full screen, pointer lock and keyboard lock, mute the tab and suspend Web Audio.",
    "status": "implemented",
-   "implementedIn": "`isolated.ts` `checkSupport` :1380, `release` :1353, `scareClick` :1322; `core.ts` `checkSupport` :531, `muteTab` :508, `unmuteTab` :522; `main-hooks.ts` audio hooks :74-190",
+   "implementedIn": "`isolated.ts` `checkSupport`, `release`, `scareClick`; `core.ts` `checkSupport`, `muteTab`, `unmuteTab`; `main-hooks.ts` audio hooks",
    "implementationFiles": [
     "src/content/isolated.ts",
     "src/background/core.ts",
     "src/content/main-hooks.ts"
    ],
-   "verifiedBy": "`test/audit-0.14.test.ts`, `test/audit-0.15.test.ts`, `test/decisions.test.ts`; smoke \"fake support alert\" :1051, \"without a number\" :1144, \"with sound\" :1266",
+   "verifiedBy": "`test/audit-0.14.test.ts`, `test/audit-0.15.test.ts`, `test/decisions.test.ts`; smoke \"fake support alert\", \"without a number\", \"with sound\"",
    "testFiles": [
     "scripts/smoke.ts",
     "test/audit-0.14.test.ts",
@@ -3665,14 +3688,14 @@
    "repo": "safetycatch-browser-extension",
    "requirement": "A page that asks for notification permission and calls \"Allow\" proof of something shall get a banner, while the browser prompt stays unchanged.",
    "status": "implemented",
-   "implementedIn": "`main-hooks.ts` `makePermission` :520-535 (send 'n'); `isolated.ts` `checkPush` :1163; `core.ts` `checkPush` :549; `src/shared/push-lure.ts`",
+   "implementedIn": "`main-hooks.ts` `makePermission` (send 'n'); `isolated.ts` `checkPush`; `core.ts` `checkPush`; `src/shared/push-lure.ts`",
    "implementationFiles": [
     "src/content/main-hooks.ts",
     "src/content/isolated.ts",
     "src/background/core.ts",
     "src/shared/push-lure.ts"
    ],
-   "verifiedBy": "`test/push-lure.test.ts`; smoke \"fake click-Allow prompt\" :1252",
+   "verifiedBy": "`test/push-lure.test.ts`; smoke \"fake click-Allow prompt\"",
    "testFiles": [
     "scripts/smoke.ts",
     "test/push-lure.test.ts"
@@ -3687,13 +3710,13 @@
    "repo": "safetycatch-browser-extension",
    "requirement": "A page that asks for a security code that will reach someone else (GhostPairing, wallet provisioning, support case) shall get a banner, or a full-page warning when the whole pattern is present.",
    "status": "implemented",
-   "implementedIn": "`isolated.ts` `checkCodeRelay` :1459, `codeFieldFocused` :1494, `fieldWords` :1443; `core.ts` `checkCodeRelay` :583; `src/shared/code-relay.ts`",
+   "implementedIn": "`isolated.ts` `checkCodeRelay`, `codeFieldFocused`, `fieldWords`; `core.ts` `checkCodeRelay`; `src/shared/code-relay.ts`",
    "implementationFiles": [
     "src/content/isolated.ts",
     "src/background/core.ts",
     "src/shared/code-relay.ts"
    ],
-   "verifiedBy": "`test/code-relay.test.ts`; smoke \"code-sharing scam\" :1338",
+   "verifiedBy": "`test/code-relay.test.ts`; smoke \"code-sharing scam\"",
    "testFiles": [
     "scripts/smoke.ts",
     "test/code-relay.test.ts"
@@ -3708,13 +3731,13 @@
    "repo": "safetycatch-browser-extension",
    "requirement": "Text hidden from people (style-hidden or HTML comments) that addresses AI assistants and asks for a harmful action shall get a banner, or a full-page warning when it carries a command rated high or worse.",
    "status": "implemented",
-   "implementedIn": "`isolated.ts` `hiddenText` :1246, `notDrawn` :1215, `checkHiddenPrompt` :1283; `core.ts` `checkHiddenPrompt` :565; `src/shared/hidden-prompt.ts`",
+   "implementedIn": "`isolated.ts` `hiddenText`, `notDrawn`, `checkHiddenPrompt`; `core.ts` `checkHiddenPrompt`; `src/shared/hidden-prompt.ts`",
    "implementationFiles": [
     "src/content/isolated.ts",
     "src/background/core.ts",
     "src/shared/hidden-prompt.ts"
    ],
-   "verifiedBy": "`test/audit-0.15.test.ts`; smoke \"hidden instructions for AI assistants\" :1313",
+   "verifiedBy": "`test/audit-0.15.test.ts`; smoke \"hidden instructions for AI assistants\"",
    "testFiles": [
     "scripts/smoke.ts",
     "test/audit-0.15.test.ts"
@@ -3729,11 +3752,11 @@
    "repo": "safetycatch-browser-extension",
    "requirement": "Warnings shall be drawn in a closed shadow root, shall ignore untrusted (synthetic) events, shall come back when the page removes, hides, freezes or covers them, and full-page warnings shall use the top layer.",
    "status": "implemented",
-   "implementedIn": "`src/content/ui.ts` `ensureHost` :274-310, `check` :262-272, `route` :358-412, IntersectionObserver :571-584",
+   "implementedIn": "`src/content/ui.ts` `ensureHost`, `check`, `route`, IntersectionObserver",
    "implementationFiles": [
     "src/content/ui.ts"
    ],
-   "verifiedBy": "`test/design-0.12.test.ts` (source asserts); smoke :697, :700, \"warning that a page tries to freeze or cover\" :729",
+   "verifiedBy": "`test/design-0.12.test.ts` (source asserts); smoke, \"warning that a page tries to freeze or cover\"",
    "testFiles": [
     "scripts/smoke.ts"
    ],
@@ -3748,13 +3771,13 @@
    "requirement": "A warning raised in a sub-frame shall be shown by the top frame, and the button pressed shall be returned to the sub-frame. With no answer, the guarded action shall not happen.",
    "status": "implemented",
    "statusNote": "see F4",
-   "implementedIn": "`src/content/ui-relay.ts` :19-44; `core.ts` :692-697; `isolated.ts` :1611-1636",
+   "implementedIn": "`src/content/ui-relay.ts`; `core.ts`; `isolated.ts`",
    "implementationFiles": [
     "src/content/ui-relay.ts",
     "src/background/core.ts",
     "src/content/isolated.ts"
    ],
-   "verifiedBy": "smoke \"AI-chat paste guard\" (frame editor variant, :930), \"sign-in form inside a frame\"",
+   "verifiedBy": "smoke \"AI-chat paste guard\" (frame editor variant), \"sign-in form inside a frame\"",
    "testFiles": [
     "scripts/smoke.ts"
    ],
@@ -3768,12 +3791,12 @@
    "repo": "safetycatch-browser-extension",
    "requirement": "The popup shall show protection status for the current site, a switch per protection (turning one off needs a hold), \"Trust this site\", and the recent warnings.",
    "status": "implemented",
-   "implementedIn": "`src/pages/popup.ts` `render` :25-154; `src/pages/status.ts`",
+   "implementedIn": "`src/pages/popup.ts` `render`; `src/pages/status.ts`",
    "implementationFiles": [
     "src/pages/popup.ts",
     "src/pages/status.ts"
    ],
-   "verifiedBy": "`test/design-0.12.test.ts`, `test/design-0.13.test.ts`; smoke \"popup and storage\" :1411",
+   "verifiedBy": "`test/design-0.12.test.ts`, `test/design-0.13.test.ts`; smoke \"popup and storage\"",
    "testFiles": [
     "scripts/smoke.ts",
     "test/design-0.12.test.ts",
@@ -3789,12 +3812,12 @@
    "repo": "safetycatch-browser-extension",
    "requirement": "The person shall be able to trust a site for one protection or all, with an end date (1 hour, 1 day, 30 days, or until removed). Wildcards over public suffixes and publish-anything platforms shall be refused.",
    "status": "implemented",
-   "implementedIn": "`core.ts` `handlePage` add-trust :750, `isSharedBase` :704; `src/shared/allowlist.ts` `normalizePattern` :72, TRUST_DURATIONS :28",
+   "implementedIn": "`core.ts` `handlePage` add-trust, `isSharedBase`; `src/shared/allowlist.ts` `normalizePattern`, TRUST_DURATIONS",
    "implementationFiles": [
     "src/background/core.ts",
     "src/shared/allowlist.ts"
    ],
-   "verifiedBy": "`test/allowlist.test.ts`, `test/design-0.13.test.ts`; smoke \"first-run page and narrow trust\" :1431",
+   "verifiedBy": "`test/allowlist.test.ts`, `test/design-0.13.test.ts`; smoke \"first-run page and narrow trust\"",
    "testFiles": [
     "scripts/smoke.ts",
     "test/allowlist.test.ts",
@@ -3810,7 +3833,7 @@
    "repo": "safetycatch-browser-extension",
    "requirement": "\"I chose to continue\" on a full-page warning shall be remembered for that tab and site (auth: tab and address) for 10 minutes, in session storage only.",
    "status": "implemented",
-   "implementedIn": "`core.ts` ACK_MS :120, `setAck` :313, `ackKey` :324",
+   "implementedIn": "`core.ts` ACK_MS, `setAck`, `ackKey`",
    "implementationFiles": [
     "src/background/core.ts"
    ],
@@ -3829,7 +3852,7 @@
    "requirement": "Family safety shall allow a helper name on every full-page warning and a strict mode that removes \"continue anyway\".",
    "status": "implemented",
    "statusNote": "fixed in 0.16.0 (strict mode in the local fallback warnings, EXT-F7)",
-   "implementedIn": "`core.ts` `context` :234-247; `models.ts` `base` :56-60; `ui.ts` :537-541; `options.ts` :202; `welcome.ts` :30",
+   "implementedIn": "`core.ts` `context`; `models.ts` `base`; `ui.ts`; `options.ts`; `welcome.ts`",
    "implementationFiles": [
     "src/background/core.ts",
     "src/background/models.ts",
@@ -3838,7 +3861,7 @@
     "src/pages/welcome.ts",
     "src/shared/content-gates.ts"
    ],
-   "verifiedBy": "`test/family.test.ts`; smoke \"family safety\" :1367",
+   "verifiedBy": "`test/family.test.ts`; smoke \"family safety\"",
    "testFiles": [
     "scripts/smoke.ts",
     "test/family.test.ts",
@@ -3855,13 +3878,13 @@
    "requirement": "Browser policy (`chrome.storage.managed`) shall be able to fix `helper`, `strict` and each protection switch, and the options page shall show them locked.",
    "status": "implemented",
    "statusNote": "fixed in 0.16.0 (content script and settings import keep policy values, EXT-F2)",
-   "implementedIn": "`settings.ts` `parseManaged` :106, `applyManaged` :136, `keepLocked` :122; `core.ts` `getEffective` :204; `scripts/manifest.ts` `managedSchema` :38",
+   "implementedIn": "`settings.ts` `parseManaged`, `applyManaged`, `keepLocked`; `core.ts` `getEffective`; `scripts/manifest.ts` `managedSchema`",
    "implementationFiles": [
     "src/shared/settings.ts",
     "src/background/core.ts",
     "scripts/manifest.ts"
    ],
-   "verifiedBy": "`test/family.test.ts`, `test/design-0.12.test.ts`; smoke \"browser policy (Windows registry)\" :1454",
+   "verifiedBy": "`test/family.test.ts`, `test/design-0.12.test.ts`; smoke \"browser policy (Windows registry)\"",
    "testFiles": [
     "scripts/smoke.ts",
     "test/family.test.ts",
@@ -3879,13 +3902,13 @@
    "requirement": "Settings shall be exportable and importable as JSON, size-capped and sanitised.",
    "status": "implemented",
    "statusNote": "import skips `keepLocked`, F2",
-   "implementedIn": "`settings.ts` `exportSettings` :157, `importSettings` :164; `core.ts` import :771; `options.ts` :247-266",
+   "implementedIn": "`settings.ts` `exportSettings`, `importSettings`; `core.ts` import; `options.ts`",
    "implementationFiles": [
     "src/shared/settings.ts",
     "src/background/core.ts",
     "src/pages/options.ts"
    ],
-   "verifiedBy": "`test/settings.test.ts`, `test/core.test.ts` :496",
+   "verifiedBy": "`test/settings.test.ts`, `test/core.test.ts`",
    "testFiles": [
     "test/settings.test.ts",
     "test/core.test.ts"
@@ -3900,12 +3923,12 @@
    "repo": "safetycatch-browser-extension",
    "requirement": "\"Recent warnings\" shall hold at most 50 entries with only site, protection, level, rule IDs (up to 8), action and time, and shall be clearable.",
    "status": "implemented",
-   "implementedIn": "`src/shared/history.ts` HISTORY_CAP :28, `makeEntry` :51; `core.ts` `record` :267, clear-history :768",
+   "implementedIn": "`src/shared/history.ts` HISTORY_CAP, `makeEntry`; `core.ts` `record`, clear-history",
    "implementationFiles": [
     "src/shared/history.ts",
     "src/background/core.ts"
    ],
-   "verifiedBy": "`test/core.test.ts`, `test/settings.test.ts`; smoke :1427",
+   "verifiedBy": "`test/core.test.ts`, `test/settings.test.ts`; smoke",
    "testFiles": [
     "scripts/smoke.ts",
     "test/core.test.ts",
@@ -3924,7 +3947,7 @@
    "repo": "safetycatch-browser-extension",
    "requirement": "The navigation chain shall be kept only in session storage (at most 6 addresses per tab, 600 characters each, dropped on tab close or after 30 minutes) and used to classify arrival.",
    "status": "implemented",
-   "implementedIn": "`src/shared/navchain.ts`; `core.ts` :278-305",
+   "implementedIn": "`src/shared/navchain.ts`; `core.ts`",
    "implementationFiles": [
     "src/shared/navchain.ts",
     "src/background/core.ts"
@@ -3944,12 +3967,13 @@
    "requirement": "The extension shall make no network requests other than reading its own packaged locale files.",
    "status": "implemented",
    "statusNote": "my grep of the built bundles found no network APIs",
-   "implementedIn": "`service-worker.ts:61` (only fetch); CSP `scripts/manifest.ts:26`",
+   "implementedIn": "`service-worker.ts` `loadMessages` (the only fetch, of packaged files); `EXTENSION_CSP`; `bundleProblems` at build time",
    "implementationFiles": [
     "src/background/service-worker.ts",
-    "scripts/manifest.ts"
+    "scripts/manifest.ts",
+    "scripts/hygiene.ts"
    ],
-   "verifiedBy": "`test/build.test.ts` \"source hygiene\" :129 (scans `src/` only)",
+   "verifiedBy": "`test/build.test.ts` \"source hygiene\" (src/) and \"bundle hygiene (EXT-F11)\" (shipped bundles)",
    "testFiles": [
     "test/build.test.ts"
    ],
@@ -3964,7 +3988,7 @@
    "repo": "safetycatch-browser-extension",
    "requirement": "The UI shall be available in 8 languages (English source; 7 machine-translated), with right-to-left layout for Arabic and Urdu, and a language choice in options.",
    "status": "implemented",
-   "implementedIn": "`src/shared/i18n.ts`; `src/locales/*.json`; `scripts/locales.ts`; `core.ts` `i18n` :226",
+   "implementedIn": "`src/shared/i18n.ts`; `src/locales/*.json`; `scripts/locales.ts`; `core.ts` `i18n`",
    "implementationFiles": [
     "src/shared/i18n.ts",
     "scripts/locales.ts",
@@ -3978,14 +4002,17 @@
    "verification": [
     "test"
    ],
-   "documentedIn": "README \"Languages\""
+   "documentedIn": "README \"Languages\"",
+   "testKeywords": [
+    "exist in every language"
+   ]
   },
   {
    "id": "EXT-038",
    "repo": "safetycatch-browser-extension",
    "requirement": "\"Check my other extensions\" shall ask for `management` only on request, read the list once, give the permission back, and flag risky permission profiles.",
    "status": "implemented",
-   "implementedIn": "`src/pages/options.ts` `runAudit` :61-100; `src/shared/ext-audit.ts`",
+   "implementedIn": "`src/pages/options.ts` `runAudit`; `src/shared/ext-audit.ts`",
    "implementationFiles": [
     "src/pages/options.ts",
     "src/shared/ext-audit.ts"
@@ -4004,13 +4031,13 @@
    "repo": "safetycatch-browser-extension",
    "requirement": "A first-run page shall open once after a fresh install (not after updates) and shall let the person set a helper.",
    "status": "implemented",
-   "implementedIn": "`service-worker.ts:144-146`; `src/shared/first-run.ts` `showWelcome` :11; `src/pages/welcome.ts`",
+   "implementedIn": "`service-worker.ts` `onInstalled` calls `showWelcome`; `src/pages/welcome.ts`",
    "implementationFiles": [
     "src/background/service-worker.ts",
     "src/shared/first-run.ts",
     "src/pages/welcome.ts"
    ],
-   "verifiedBy": "`test/design-0.13.test.ts`; smoke \"first-run page\" :1431",
+   "verifiedBy": "`test/design-0.13.test.ts`; smoke \"first-run page\"",
    "testFiles": [
     "scripts/smoke.ts",
     "test/design-0.13.test.ts"
@@ -4025,7 +4052,7 @@
    "repo": "safetycatch-browser-extension",
    "requirement": "Each of the 10 protections shall be switchable on its own and checked in the service worker before any engine call.",
    "status": "implemented",
-   "implementedIn": "`src/shared/modules.ts` :5; every `check*` in `core.ts` starts with `settings.modules.X`",
+   "implementedIn": "`src/shared/modules.ts`; every `check*` in `core.ts` starts with `settings.modules.X`",
    "implementationFiles": [
     "src/shared/modules.ts",
     "src/background/core.ts"
@@ -4045,7 +4072,7 @@
    "repo": "safetycatch-browser-extension",
    "requirement": "Messages shall be validated and capped (text 100,000; page text 20,000; URL 2,000). Settings-changing requests shall be accepted only from the extension's own pages.",
    "status": "implemented",
-   "implementedIn": "`src/shared/protocol.ts` LIMITS :18, `parseContentRequest` :160, `parsePageRequest` :222; `service-worker.ts:123-141`",
+   "implementedIn": "`src/shared/protocol.ts` `LIMITS`, `parseContentRequest`, `parsePageRequest`; the `onMessage` listener in `service-worker.ts`",
    "implementationFiles": [
     "src/shared/protocol.ts",
     "src/background/service-worker.ts"
@@ -4064,7 +4091,7 @@
    "repo": "safetycatch-browser-extension",
    "requirement": "The build shall produce reproducible Chrome and Firefox zips, enforce size budgets, and keep source maps out of packages.",
    "status": "implemented",
-   "implementedIn": "`scripts/build.ts` :29, :83-86; `scripts/zip.ts`",
+   "implementedIn": "`scripts/build.ts`; `scripts/zip.ts`",
    "implementationFiles": [
     "scripts/build.ts",
     "scripts/zip.ts"
@@ -4085,11 +4112,11 @@
    "requirement": "The Firefox build shall work as an MV3 event page with optional site access.",
    "status": "partly",
    "statusNote": "never run in Firefox, README:9, CHANGELOG 0.15.0 \"Not done\"",
-   "implementedIn": "`scripts/manifest.ts:91-96`",
+   "implementedIn": "`buildManifest` for the Firefox target (`FIREFOX_ID`, `browser_specific_settings`)",
    "implementationFiles": [
     "scripts/manifest.ts"
    ],
-   "verifiedBy": "`test/build.test.ts` :107 (manifest only)",
+   "verifiedBy": "`test/build.test.ts` (manifest only)",
    "testFiles": [
     "test/build.test.ts"
    ],
@@ -4125,7 +4152,7 @@
    "repo": "safetycatch-browser-extension",
    "requirement": "The service worker shall warm the page-text rules ahead of time when a tab opens a publish-anything platform.",
    "status": "partly",
-   "implementedIn": "`core.ts` `warmPageRules` :162, `warmIfPlatform` :168",
+   "implementedIn": "`core.ts` `warmPageRules`, `warmIfPlatform`",
    "implementationFiles": [
     "src/background/core.ts"
    ],
@@ -4175,7 +4202,8 @@
    "documentedIn": "README \"Who it is for\", docs/SUPPORTED_AGENTS.md (generated)",
    "testKeywords": [
     "vs code settings in a project",
-    "in a project file is checked"
+    "in a project file is checked",
+    "opencode config files"
    ]
   },
   {
@@ -4527,7 +4555,7 @@
    ],
    "documentedIn": "README \"Keeping the seal honest\", THREAT_MODEL.md:63",
    "testKeywords": [
-    "unsigned"
+    "a signed seal needs the same key"
    ]
   },
   {
@@ -5317,8 +5345,10 @@
    "requirement": "The tool shall make no network requests, and the helper shall contain no networking command.",
    "status": "implemented",
    "statusNote": "test unverified",
-   "implementedIn": "whole tool; helper ps1",
-   "implementationFiles": [],
+   "implementedIn": "whole tool; the helper scripts in `helper/` (`safetycatch-helper.ps1`) have no networking commands",
+   "implementationFiles": [
+    "helper"
+   ],
    "verifiedBy": "integrity.test.ts \"the helper keeps its rules: ... no network ...\"",
    "testFiles": [
     "test/integrity.test.ts"
@@ -5328,7 +5358,7 @@
    ],
    "documentedIn": "README \"Network use\"",
    "testKeywords": [
-    "no network"
+    "no compiled code beyond one fixed declaration"
    ]
   },
   {
@@ -5752,7 +5782,9 @@
    "requirement": "The kit shall keep pure, DOM-free logic in `src/lib/` so that it is testable in Node.",
    "status": "implemented",
    "implementedIn": "src/lib/*",
-   "implementationFiles": [],
+   "implementationFiles": [
+    "src/lib"
+   ],
    "verifiedBy": "test/*.test.ts (15 files)",
    "testFiles": [
     "test/"
@@ -5762,7 +5794,7 @@
    ],
    "documentedIn": "docs/ARCHITECTURE.md",
    "testKeywords": [
-    "src/lib/"
+    "from '../src/lib/"
    ]
   },
   {
@@ -5976,7 +6008,6 @@
    "statusNote": "since 0.8.0 (APP-F7); tested as pure logic since 0.8.1",
    "testKeywords": [
     "save and share are locked",
-    "saveshare",
     "save/share"
    ]
   },

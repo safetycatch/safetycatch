@@ -17,11 +17,16 @@ export interface CdpEvent {
   sessionId?: string;
 }
 
-const CANDIDATES = [
-  process.env['CHROME_PATH'],
+const EDGE = [
+  'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+  'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+  '/usr/bin/microsoft-edge',
+  '/usr/bin/microsoft-edge-stable',
+  '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+];
+const CHROME = [
   'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
   'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
-  'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
   '/usr/bin/google-chrome',
   '/usr/bin/google-chrome-stable',
   '/usr/bin/chromium',
@@ -29,9 +34,29 @@ const CANDIDATES = [
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
 ];
 
-export function findChrome(): string {
-  for (const c of CANDIDATES) if (c && existsSync(c)) return c;
-  throw new Error('No Chrome or Edge found. Set CHROME_PATH.');
+/**
+ * The browser to drive. `BROWSER` wins: a full path, or the name `edge` or
+ * `chrome` (other values, such as a Linux desktop command, are ignored). `CHROME_PATH` (a full path) is the fallback, then the usual
+ * install places. A browser that was asked for but is not there is an error,
+ * not a silent switch to another one.
+ */
+export function findChrome(env: NodeJS.ProcessEnv = process.env, exists: (p: string) => boolean = existsSync): string {
+  const chosen = (env['BROWSER'] ?? '').trim();
+  const name = chosen.toLowerCase();
+  // On Linux BROWSER often holds a desktop command such as firefox or xdg-open;
+  // only a path or the names edge and chrome are read as a choice here.
+  const list = name === 'edge' || name === 'msedge' ? EDGE : name === 'chrome' ? CHROME : /[\\/]/.test(chosen) ? [chosen] : [];
+  if (list.length) {
+    for (const c of list) if (exists(c)) return c;
+    throw new Error(`BROWSER=${chosen} was not found. Give a full path to Chrome or Edge, or the name edge or chrome.`);
+  }
+  const fallback = (env['CHROME_PATH'] ?? '').trim();
+  if (fallback) {
+    if (exists(fallback)) return fallback;
+    throw new Error(`CHROME_PATH=${fallback} was not found.`);
+  }
+  for (const c of [...CHROME, ...EDGE]) if (exists(c)) return c;
+  throw new Error('No Chrome or Edge found. Set BROWSER to a full path, or to edge or chrome.');
 }
 
 export class Browser {

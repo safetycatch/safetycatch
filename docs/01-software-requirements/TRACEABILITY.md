@@ -10,67 +10,67 @@ Requirement → where it is implemented → how it is verified → where it is d
 |---|---|---|---|
 | ENG-GEN-01 | `core/verdict.ts` `guarded`, `errorVerdict`; `analyzers/secrets.ts` `scanSecrets` try/catch | `test/robustness.test.ts` | README "Could not check"; THREAT_MODEL; ARCHITECTURE |
 | ENG-GEN-02 | whole `src/`; `tsconfig.lib.json` purity check | (build) | README "Privacy"; THREAT_MODEL boundary 3; ARCHITECTURE |
-| ENG-GEN-03 | `core/text.ts` `capInput`, `MAX_INPUT_CHARS`; `download.ts:87` | `test/robustness.test.ts` | README Quick start; THREAT_MODEL |
+| ENG-GEN-03 | `core/text.ts` `capInput`, `MAX_INPUT_CHARS`; `analyzeDownloadInternal` caps names at 4,096 | `test/robustness.test.ts` | README Quick start; THREAT_MODEL |
 | ENG-GEN-04 | `core/levels.ts` `combineWeights`, `levelFromScore`; `core/verdict.ts` `build` | `test/golden.test.ts`, `test/core.test.ts` | README "Scoring" |
 | ENG-GEN-05 | `core/verdict.ts` `applyCombos` | `test/rules.test.ts`, `test/rule-cases.ts`, `test/golden.test.ts` | README "Scoring" 2; docs/RULES.md |
-| ENG-GEN-06 | `url.ts:326`, `command.ts:652`, `page.ts:100-110`, `verdict.ts` `capLevel`/`build` | `test/analyzers.test.ts`, `test/round4-0.1.34.test.ts`, `test/research-0.1.32.test.ts`, `test/limits-0.1.36.test.ts` | README "Scoring" 4 (stale, see F-11) |
+| ENG-GEN-06 | `capLevel` called from `analyzeUrlInternal` (no high finding), `analyzeCommandInternal` (only URL findings serious) and `analyzePageInternal` (`educationalPage`); `core/verdict.ts` `build` | `test/analyzers.test.ts`, `test/round4-0.1.34.test.ts`, `test/research-0.1.32.test.ts`, `test/limits-0.1.36.test.ts` | README "Scoring" 4 (stale, see F-11) |
 | ENG-GEN-07 | `verdict.ts` `MAX_FINDINGS`, `MAX_ADVICE`, `build` | `test/api.test.ts` | README API reference |
 | ENG-GEN-08 | `core/text.ts` `safeEvidence`; `verdict.ts` `sanitizeParams`; `secrets.ts` `mask` | `test/core.test.ts`, `test/fixes-0.1.1.test.ts` | README; THREAT_MODEL boundary 2 |
 | ENG-GEN-09 | rule patterns; `text.ts` `rx`; `command.ts` `decodedVariableEval` | `test/robustness.test.ts`, `test/research-0.1.32.test.ts` | THREAT_MODEL; docs/PERFORMANCE.md |
-| ENG-GEN-10 | `url.ts` `MAX_DEPTH`; `command.ts:16-17`; `message.ts` depth | `test/analyzers.test.ts` | THREAT_MODEL; ARCHITECTURE |
-| ENG-GEN-11 | pure functions | `test/golden.test.ts`, `test/robustness.test.ts` | README "Golden outputs" |
+| ENG-GEN-10 | `url.ts` `MAX_DEPTH`; `command.ts` `MAX_DEPTH`, `MAX_PAYLOADS`; `analyzeMessageInternal` depth | `test/analyzers.test.ts` | THREAT_MODEL; ARCHITECTURE |
+| ENG-GEN-11 | `VerdictBuilder` and the analyzers read no clock, no randomness and no I/O | `test/golden.test.ts`, `test/robustness.test.ts` | README "Golden outputs" |
 | ENG-GEN-12 | `core/text.ts` `normalizeForMatch`, `mapSpan` | `test/normalize.test.ts`, `test/research-0.1.27.test.ts` | SRS FR-E3; CHANGELOG |
 | ENG-GEN-13 | `core/prefilter.ts`; `rules/prefilters.generated.ts`; `verdict.ts` `prefiltered` | `test/prefilter.test.ts` | docs/PERFORMANCE.md; README (`prefilters:update`) |
 | ENG-GEN-14 | `src/version.ts` | `test/api.test.ts` | README table (says `0.1.0`, see F-11) |
 | ENG-URL-01 | `url.ts` `analyzeUrlInternal` 208-247 | `test/rules.test.ts`, `test/rule-cases.ts`, `test/analyzers.test.ts` | README table |
-| ENG-URL-02 | `url.ts:283-290`; `core/domain.ts` `hostInfo` | `test/rules.test.ts`, `test/rule-cases.ts`, `test/core.test.ts` | README |
-| ENG-URL-03 | `url.ts:197-198, 266-274` | `test/rules.test.ts`, `test/rule-cases.ts` | README |
+| ENG-URL-02 | `analyzeUrlInternal` (IP, private-IP and obfuscated-IP checks); `core/domain.ts` `hostInfo` | `test/rules.test.ts`, `test/rule-cases.ts`, `test/core.test.ts` | README |
+| ENG-URL-03 | `analyzeUrlInternal` (user@host, port, percent-encoded host, length, hidden characters); `checkStructure` | `test/rules.test.ts`, `test/rule-cases.ts` | README |
 | ENG-URL-04 | `url.ts` `checkIdn`; `core/confusables.ts`; `core/punycode.ts` | `test/rules.test.ts`, `test/rule-cases.ts`, `test/core.test.ts` | README |
 | ENG-URL-05 | `url.ts` `checkBrands`; `core/distance.ts` `classifyTyposquat`; `core/brand-match.ts` | `test/rules.test.ts`, `test/rule-cases.ts`, `test/research-0.1.15.test.ts`, `test/corpus.test.ts` | README; docs/RULES.md |
 | ENG-URL-06 | `url.ts` `checkStructure`; `rules/platforms.ts` | `test/rules.test.ts`, `test/rule-cases.ts` | README |
 | ENG-URL-07 | `url.ts` `checkRedirects`, `embeddedUrl`, `schemelessTarget`, `decodeBingTarget`, `decodeProofpointV2` | `test/rules.test.ts`, `test/rule-cases.ts`, `test/research-0.1.18.test.ts` | README |
-| ENG-URL-08 | `url.ts:292-305`, `ipfsContentId`; `brand-match.ts` `platformOf` | `test/rules.test.ts`, `test/rule-cases.ts`, `test/research-0.1.15.test.ts` | README |
-| ENG-URL-09 | `url.ts:307-315`; `rules/auth.ts` `IDP_PATH_SIGNATURES` | `test/rules.test.ts`, `test/rule-cases.ts` | README |
+| ENG-URL-08 | `analyzeUrlInternal` with `platformOf` and `ipfsContentId`; `brand-match.ts` `platformOf` | `test/rules.test.ts`, `test/rule-cases.ts`, `test/research-0.1.15.test.ts` | README |
+| ENG-URL-09 | `analyzeUrlInternal` matching `IDP_PATH_SIGNATURES` on hosts that fail `isOfficialFor` | `test/rules.test.ts`, `test/rule-cases.ts` | README |
 | ENG-URL-10 | `url.ts` `injectedSupportNumber` | `test/research-0.1.20.test.ts` | CHANGELOG 0.1.20 |
 | ENG-URL-11 | `url.ts` `emailInLink`, `EXECUTABLE_EXT_RE` | `test/rules.test.ts`, `test/rule-cases.ts` | README (partly) |
 | ENG-URL-12 | `url.ts` `checkPasswordContext` | `test/rules.test.ts`, `test/rule-cases.ts`, `test/analyzers.test.ts` | README |
-| ENG-URL-13 | none: not read in `url.ts` | (none) | README table; `types.ts` UrlContext; CLI usage |
-| ENG-URL-14 | `url.ts` `bp` | `test/fixes-0.1.1.test.ts` | README |
+| ENG-URL-13 | `UrlContext` documents `referrer` as reserved; `analyzeUrlInternal` does not read it | (none) | README table; `types.ts` UrlContext; CLI usage |
+| ENG-URL-14 | `url.ts` `bp` (sets `params.official` and `meta.brand`) | `test/fixes-0.1.1.test.ts` | README |
 | ENG-CMD-01 | `rules/command.ts`; `command.ts` `deobfuscateCommand` | `test/rules.test.ts`, `test/rule-cases.ts`, `test/research-0.1.32.test.ts` | README |
 | ENG-CMD-02 | `command.ts` `analyzeCommandInternal`, `MAX_PAYLOADS`; `core/encoding.ts` | `test/rules.test.ts`, `test/rule-cases.ts`, `test/research-0.1.31.test.ts`, `test/limits-0.1.37.test.ts` | README; SRS FR-E4 |
-| ENG-CMD-03 | `rules/command.ts`; `command.ts:573-584` | `test/rules.test.ts`, `test/rule-cases.ts` | README |
+| ENG-CMD-03 | `analyzeCommandInternal` applies the LOLBin and DNS patterns of `rules/command.ts`; `UNC_HOST_RE` for WebDAV/UNC hosts | `test/rules.test.ts`, `test/rule-cases.ts` | README |
 | ENG-CMD-04 | `rules/command.ts`; `command.ts` `decodedVariableEval`, `remoteNameRun` | `test/rules.test.ts`, `test/rule-cases.ts`, `test/research-0.1.31.test.ts` | README |
-| ENG-CMD-05 | `command.ts:482-505` | `test/rules.test.ts`, `test/rule-cases.ts` | README |
+| ENG-CMD-05 | `deobfuscateCommand`, `unquoteShellWords`, `PADDING_RE` in `analyzeCommandInternal` | `test/rules.test.ts`, `test/rule-cases.ts` | README |
 | ENG-CMD-06 | `command.ts` `knownInstallerFor`, `everyFetchSegmentAttributed`, `isLiteralDownloadArg`, `unlistedInstallerHost`, `lookalikeInstallerTool` | `test/research-0.1.31.test.ts`, `test/limits-0.1.36.test.ts`, `test/limits-0.1.37.test.ts` | README; SRS FR-E5 |
 | ENG-CMD-07 | `command.ts` `analyzeCommandInternal`, `MAX_URLS` | `test/rules.test.ts`, `test/rule-cases.ts`, `test/limits-0.1.36.test.ts` | README |
 | ENG-CMD-08 | `command.ts` `analyzeCommandInternal` (`bareLink`) | `test/analyzers.test.ts` | README Scoring 4 |
-| ENG-PAGE-01 | `rules/page.ts` `PAGE_RULES`; `page.ts` | `test/rules.test.ts`, `test/rule-cases.ts`, `test/analyzers.test.ts` | README; `index.ts:54` |
+| ENG-PAGE-01 | `analyzePageInternal` with `PAGE_RULES` (`rules/page.ts`) | `test/rules.test.ts`, `test/rule-cases.ts`, `test/analyzers.test.ts` | README; `index.ts:54` |
 | ENG-PAGE-02 | `page.ts` `analyzePageInternal`, `MAX_COMMAND_LINES`, `COMMAND_CHARS` | `test/analyzers.test.ts`, `test/limits-0.1.36.test.ts`, `test/limits-0.1.37.test.ts` | README |
-| ENG-PAGE-03 | `page.ts:75-81` | `test/analyzers.test.ts` | README |
-| ENG-PAGE-04 | `rules/page.ts` (`page.combo.download-lure`) | `test/fixes-0.1.1.test.ts` | README |
+| ENG-PAGE-03 | `analyzePageInternal` reports instructions when `platformOf(ctx.url)` names a user-content platform | `test/analyzers.test.ts` | README |
+| ENG-PAGE-04 | `analyzePageInternal`; `rules/page.ts` (`page.combo.download-lure`) | `test/fixes-0.1.1.test.ts` | README |
 | ENG-PAGE-05 | `rules/page.ts`; `page.ts` `analyzePageInternal`; `platforms.ts` `BRAND_USER_CONTENT` | `test/research-0.1.25.test.ts`, `test/research-0.1.26.test.ts`, `test/limits-0.1.36.test.ts`, `test/limits-0.1.37.test.ts` | README; CHANGELOG 0.1.25-0.1.26 |
-| ENG-PAGE-06 | `page.ts:84-110` | `test/limits-0.1.36.test.ts` | README (stale), CHANGELOG 0.1.34 |
+| ENG-PAGE-06 | `analyzePageInternal`: `educationalPage` from `EDUCATIONAL_PATTERNS` and `STRONG_EDUCATIONAL`, then `capLevel` | `test/limits-0.1.36.test.ts`, `test/research-0.1.32.test.ts`, `test/round4-0.1.34.test.ts` | README (stale), CHANGELOG 0.1.34 |
 | ENG-AUTH-01 | `auth.ts` `analyzeAuthInternal`, `matchDevice` | `test/rules.test.ts`, `test/rule-cases.ts`, `test/fixes-0.1.1.test.ts` | README |
-| ENG-AUTH-02 | `auth.ts`; `rules/auth.ts` `SCOPE_RISKS`, `FIRST_PARTY_CLIENTS` | `test/rules.test.ts`, `test/rule-cases.ts` | README |
+| ENG-AUTH-02 | `analyzeAuthInternal` scores scopes with `SCOPE_RISKS` and `FIRST_PARTY_CLIENTS` (`rules/auth.ts`) | `test/rules.test.ts`, `test/rule-cases.ts` | README |
 | ENG-AUTH-03 | `auth.ts` `matchAuthEndpoint` | `test/fixes-0.1.1.test.ts` | README |
 | ENG-QR-01 | `qr.ts` `analyzeQrInternal` | `test/rules.test.ts`, `test/rule-cases.ts` | README |
 | ENG-QR-02 | `qr.ts` `parseWifi` | `test/rules.test.ts`, `test/rule-cases.ts` | README |
 | ENG-QR-03 | `qr.ts` upi case, `lowerKeys` | `test/upi-payee-0.1.35.test.ts` | README; CHANGELOG 0.1.34/0.1.35 |
-| ENG-QR-04 | `qr.ts` | `test/rules.test.ts`, `test/rule-cases.ts` | README |
-| ENG-QR-05 | `qr.ts` | `test/rules.test.ts`, `test/rule-cases.ts` | README |
-| ENG-QR-06 | `qr.ts:356-456` | `test/fixes-0.1.1.test.ts` | README |
+| ENG-QR-04 | `parseEmv`, `crc16Ccitt` | `test/rules.test.ts`, `test/rule-cases.ts` | README |
+| ENG-QR-05 | `analyzeQrInternal` with `CRYPTO_SCHEMES` and `APPROVAL_METHODS` | `test/rules.test.ts`, `test/rule-cases.ts` | README |
+| ENG-QR-06 | `analyzeQrUrl` (through `analyzeUrlInternal` and `analyzeAuthInternal`); plain text through the message analyzer | `test/fixes-0.1.1.test.ts` | README |
 | ENG-SEC-01 | `secrets.ts` `scanSecretsInternal`, `validate`; `rules/secrets.ts` | `test/rules.test.ts`, `test/rule-cases.ts`, `test/fixes-0.1.1.test.ts` | README |
 | ENG-SEC-02 | `secrets.ts` `luhnValid`, `ibanValid`, `verhoeffValid`, `findSeedPhrase` | `test/rules.test.ts`, `test/rule-cases.ts`, `test/core.test.ts` | README |
-| ENG-SEC-03 | `secrets.ts:397-406` | `test/fixes-0.1.1.test.ts`, `test/limits-0.1.36.test.ts` | README; THREAT_MODEL |
+| ENG-SEC-03 | `scanSecretsInternal` builds `redacted` from findings at or above `redactMinSeverity` | `test/fixes-0.1.1.test.ts`, `test/limits-0.1.36.test.ts` | README; THREAT_MODEL |
 | ENG-DL-01 | `download.ts` `analyzeDownloadInternal` 84-115 | `test/rules.test.ts`, `test/rule-cases.ts` | README |
 | ENG-DL-02 | `download.ts` `analyzeDownloadInternal`, `isInRepo`, `isListedPage`; `rules/download.ts` SOFTWARE (56) | `test/rules.test.ts`, `test/rule-cases.ts`, `test/limits-0.1.36.test.ts`, `test/limits-0.1.37.test.ts` | README |
-| ENG-DL-03 | `download.ts:117-172` | `test/rules.test.ts`, `test/rule-cases.ts` | README |
+| ENG-DL-03 | `analyzeDownloadInternal`, `isAdClick`, `PASSWORD_NAME_RE` | `test/rules.test.ts`, `test/rule-cases.ts` | README |
 | ENG-MSG-01 | `rules/message.ts`; `verdict.ts` `findMatch` (advice guard, pressure negations) | `test/rules.test.ts`, `test/rule-cases.ts`, `test/research-0.1.17.test.ts` | README |
 | ENG-MSG-02 | `message.ts` `analyzeMessage`, `analyzeMessageInternal`, `MAX_LINKS`, `MAX_EXTRACTED` | `test/fixes-0.1.1.test.ts`, `test/limits-0.1.36.test.ts`, `test/limits-0.1.37.test.ts` | README ("Every link") |
-| ENG-MSG-03 | `message.ts:102-147` | `test/rules.test.ts`, `test/rule-cases.ts` | README |
-| ENG-MSG-04 | `message.ts:45-65` | `test/rules.test.ts`, `test/rule-cases.ts` | README |
+| ENG-MSG-03 | `analyzeMessageInternal` with `brandsClaimedInText` and `isOfficialFor` (link and sender checks) | `test/rules.test.ts`, `test/rule-cases.ts` | README |
+| ENG-MSG-04 | `HIDDEN_IN_WORD_RE`, `LOOKALIKE_SCRIPTS` in `analyzeMessageInternal` | `test/rules.test.ts`, `test/rule-cases.ts` | README |
 | ENG-MSG-05 | `analyzers/code.ts` `readCodeMessage`, `readCodeInternal`; `rules/code-purpose.ts` | `test/research-0.1.25.test.ts` | README |
-| ENG-MSG-06 | `message.ts:159-166` | `test/research-0.1.28.test.ts` | CHANGELOG 0.1.28 |
+| ENG-MSG-06 | `PICKUP_RE` and `PARCEL_ASK_RE` in `analyzeMessageInternal` | `test/research-0.1.28.test.ts` | CHANGELOG 0.1.28 |
 | ENG-I18N-01 | `i18n/index.ts` `localize` | `test/i18n.test.ts` | README |
 | ENG-I18N-02 | `i18n/index.ts` `isolate`, `fill` | `test/i18n.test.ts` | README; THREAT_MODEL |
 | ENG-I18N-03 | `i18n/index.ts` | `test/i18n.test.ts` | README |
@@ -87,51 +87,51 @@ Requirement → where it is implemented → how it is verified → where it is d
 
 | ID | Implemented in | Verified by | Documented in |
 |---|---|---|---|
-| EXT-001 | `src/content/main-hooks.ts` `installHooks` :38, `makeWriteText` :290, `makeWrite` :357, `makeExec` :445+, hook list :649-667; manifest `scripts/manifest.ts:80` | `scripts/smoke.ts`, `test/hooks.test.ts`, `test/audit-0.15.test.ts`, `test/push-lure.test.ts` | THREAT_MODEL.md "Getting around the clipboard hooks"; docs/ARCHITECTURE.md |
-| EXT-002 | `isolated.ts` `guardWrite` :422, `act` :439, `presentBlock` :363; `core.ts` `checkClipboard` :328; `decisions.ts` `decidePaste` :38; `models.ts` `pasteBlockModel` :83 | `scripts/smoke.ts`, `test/core.test.ts`, `test/decisions.test.ts` | README "What it protects" (Paste guard) |
-| EXT-003 | `src/content/ui.ts` `startHold` :340-351, `route` :358+; `src/shared/friction.ts` HOLD_MS :9 | `scripts/smoke.ts`, `test/basics.test.ts` | README; THREAT_MODEL "UI redress" |
-| EXT-004 | `isolated.ts` `onCopyCapture` :524, `onCopyBubble` :558, `settleCopy` :517; `src/shared/copytrack.ts`; `decidePaste` :38 | `scripts/smoke.ts`, `test/core.test.ts`, `test/decisions.test.ts` | docs/ARCHITECTURE.md "What happens on a copy" |
-| EXT-005 | `isolated.ts` `onClipboardChange` :307, `silentChange` :328; `src/shared/clip-ledger.ts` | `scripts/smoke.ts`, `test/clip-ledger.test.ts` | THREAT_MODEL "Hook bypass" limit (3) |
-| EXT-006 | `main-hooks.ts` `verify` :125-140; `isolated.ts` `onUp` case 't' :620-623, `backstop` :449 | `test/hooks.test.ts` | THREAT_MODEL |
-| EXT-007 | `main-hooks.ts` :555-640 (getter wrap, `window.open`) | `scripts/smoke.ts`, `test/hooks.test.ts` | THREAT_MODEL "New windows (0.14.0)" |
-| EXT-008 | `isolated.ts` `evaluate` :409-420, `localModel` :144; `prefilter.ts` `looksRunnable` :57 | `test/decisions.test.ts`, `test/prefilter.test.ts` | docs/ARCHITECTURE.md "Failure"; THREAT_MODEL "Flood" row |
-| EXT-009 | `isolated.ts` `underRateLimit` :401, `guardWrite` :422-437 | `test/audit-0.16.test.ts`, `test/audit-0.16.2.test.ts` | THREAT_MODEL :54, :79 |
-| EXT-010 | `src/shared/channel.ts`; `src/content/channel-iso.ts` :31-85; `main-hooks.ts` `gate` :238 | `test/hooks.test.ts`, `test/audit-0.15.test.ts` | docs/ARCHITECTURE.md "private channel"; THREAT_MODEL |
-| EXT-011 | `isolated.ts` `checkAuth` :1114; `core.ts` `checkAuth` :398-455; `decisions.ts` `decideAuth`; `models.ts` `authModel` :219 | `scripts/smoke.ts`, `test/core.test.ts`, `test/decisions.test.ts`, `test/navchain.test.ts` | README (Device-code, App-approval rows) |
-| EXT-012 | `core.ts` :439-446; `src/shared/signin-code.ts` `hasLoopbackRedirect` | `test/audit-0.14.test.ts`, `test/sign-in-tricks.test.ts` | CHANGELOG 0.14.0 (C8) |
-| EXT-013 | `isolated.ts` `codeHandout` :504; `core.ts` `codeHandout` :461, `checkAuth` :420-435; `src/shared/user-code.ts` | `scripts/smoke.ts`, `test/user-code.test.ts` | README (Device-code row) |
-| EXT-014 | `isolated.ts` `codePasteBlocks` :717, `readGate` :747, `onDrop` :766, `onPaste` :789; `main-hooks.ts` `makeReadText` :305, `makeRead` :322; `core.ts` `checkCodePaste` :625 | `scripts/smoke.ts`, `test/sign-in-tricks.test.ts`, `test/audit-0.14.test.ts` | README (Sign-in address paste row); THREAT_MODEL |
-| EXT-015 | `isolated.ts` `checkLogin` :900, `loginBlocks` :939, `onFill` :968, `scanForPassword` :986; `core.ts` `checkLogin` :377; `decideLogin`; `models.ts` `loginModel` :159 | `scripts/smoke.ts`, `test/core.test.ts`, `test/decisions.test.ts` | README (Look-alike row) |
-| EXT-016 | `core.ts` :381-384; `isolated.ts` :908, `onFrameField` :1542 | `scripts/smoke.ts`, `test/audit-0.14.test.ts` | CHANGELOG 0.14.0/0.15.0 (C4) |
-| EXT-017 | `isolated.ts` `findFakeWindow` :1054, `layerTexts` :1009, `scanForWindow` :1074; `src/shared/drawn-window.ts`; `core.ts` `checkWindow` :601 | `scripts/smoke.ts`, `test/sign-in-tricks.test.ts`, `test/audit-0.14.test.ts` | README (Fake sign-in window row) |
-| EXT-018 | `isolated.ts` `checkLure` :1144; `core.ts` `checkPage` :484; `decideLure`; `src/shared/platform-hints.ts` | `scripts/smoke.ts`, `test/core.test.ts`, `test/decisions.test.ts`, `test/prefilter.test.ts` | README (Trusted-platform notice) |
-| EXT-019 | `isolated.ts` `onPaste` :789-858, `aiActive` :679; `core.ts` `checkSecrets` :637; `models.ts` `aiPasteModel` :407 | `scripts/smoke.ts`, `test/core.test.ts`, `test/prefilter.test.ts`, `test/audit-0.11.test.ts`, `test/audit-0.16.test.ts` | README (AI-chat row) |
-| EXT-020 | `src/pages/options.ts` :205-222; `settings.ts` `sanitizeAiSites` :62 | `scripts/smoke.ts`, `test/settings.test.ts` | README "Using it" |
-| EXT-021 | `service-worker.ts` `onDownload` :184-208; `core.ts` `downloadSeen` :798, `downloadInfo` :833, `downloadChoice` :844; `src/pages/download.ts`; `src/shared/downloads.ts` `opsForChoice` | `scripts/smoke.ts`, `test/core.test.ts`, `test/protocol.test.ts` | README (Risky-download row); docs/PERMISSIONS.md |
-| EXT-022 | `isolated.ts` `checkSupport` :1380, `release` :1353, `scareClick` :1322; `core.ts` `checkSupport` :531, `muteTab` :508, `unmuteTab` :522; `main-hooks.ts` audio hooks :74-190 | `scripts/smoke.ts`, `test/audit-0.14.test.ts`, `test/audit-0.15.test.ts`, `test/decisions.test.ts` | README (Fake support row); THREAT_MODEL "Web Audio" |
-| EXT-023 | `main-hooks.ts` `makePermission` :520-535 (send 'n'); `isolated.ts` `checkPush` :1163; `core.ts` `checkPush` :549; `src/shared/push-lure.ts` | `scripts/smoke.ts`, `test/push-lure.test.ts` | README (Fake click Allow row) |
-| EXT-024 | `isolated.ts` `checkCodeRelay` :1459, `codeFieldFocused` :1494, `fieldWords` :1443; `core.ts` `checkCodeRelay` :583; `src/shared/code-relay.ts` | `scripts/smoke.ts`, `test/code-relay.test.ts` | README (Code-sharing row) |
-| EXT-025 | `isolated.ts` `hiddenText` :1246, `notDrawn` :1215, `checkHiddenPrompt` :1283; `core.ts` `checkHiddenPrompt` :565; `src/shared/hidden-prompt.ts` | `scripts/smoke.ts`, `test/audit-0.15.test.ts` | README (Hidden instructions row); THREAT_MODEL "Hiding instructions" |
-| EXT-026 | `src/content/ui.ts` `ensureHost` :274-310, `check` :262-272, `route` :358-412, IntersectionObserver :571-584 | `scripts/smoke.ts` | THREAT_MODEL "UI redress" |
-| EXT-027 | `src/content/ui-relay.ts` :19-44; `core.ts` :692-697; `isolated.ts` :1611-1636 | `scripts/smoke.ts` | docs/ARCHITECTURE.md; docs/PERFORMANCE.md |
-| EXT-028 | `src/pages/popup.ts` `render` :25-154; `src/pages/status.ts` | `scripts/smoke.ts`, `test/design-0.12.test.ts`, `test/design-0.13.test.ts` | README "Using it" |
-| EXT-029 | `core.ts` `handlePage` add-trust :750, `isSharedBase` :704; `src/shared/allowlist.ts` `normalizePattern` :72, TRUST_DURATIONS :28 | `scripts/smoke.ts`, `test/allowlist.test.ts`, `test/design-0.13.test.ts` | README "Trust this site"; THREAT_MODEL "escape hatches" |
-| EXT-030 | `core.ts` ACK_MS :120, `setAck` :313, `ackKey` :324 | `test/core.test.ts` | THREAT_MODEL "escape hatches" |
-| EXT-031 | `core.ts` `context` :234-247; `models.ts` `base` :56-60; `ui.ts` :537-541; `options.ts` :202; `welcome.ts` :30 | `scripts/smoke.ts`, `test/family.test.ts`, `test/audit-0.16.test.ts` | README; docs/MANAGED.md |
-| EXT-032 | `settings.ts` `parseManaged` :106, `applyManaged` :136, `keepLocked` :122; `core.ts` `getEffective` :204; `scripts/manifest.ts` `managedSchema` :38 | `scripts/smoke.ts`, `test/family.test.ts`, `test/design-0.12.test.ts`, `test/audit-0.16.test.ts` | docs/MANAGED.md |
-| EXT-033 | `settings.ts` `exportSettings` :157, `importSettings` :164; `core.ts` import :771; `options.ts` :247-266 | `test/settings.test.ts`, `test/core.test.ts` | README; THREAT_MODEL "Hostile data" |
-| EXT-034 | `src/shared/history.ts` HISTORY_CAP :28, `makeEntry` :51; `core.ts` `record` :267, clear-history :768 | `scripts/smoke.ts`, `test/core.test.ts`, `test/settings.test.ts` | README "Privacy"; docs/PRIVACY.md |
-| EXT-035 | `src/shared/navchain.ts`; `core.ts` :278-305 | `test/navchain.test.ts` | THREAT_MODEL "Privacy threats" |
-| EXT-036 | `service-worker.ts:61` (only fetch); CSP `scripts/manifest.ts:26` | `test/build.test.ts` | README "Network use"; docs/PRIVACY.md |
-| EXT-037 | `src/shared/i18n.ts`; `src/locales/*.json`; `scripts/locales.ts`; `core.ts` `i18n` :226 | `test/i18n.test.ts`, `test/design-0.12.test.ts` | README "Languages" |
-| EXT-038 | `src/pages/options.ts` `runAudit` :61-100; `src/shared/ext-audit.ts` | `test/ext-audit.test.ts` | README; docs/PERMISSIONS.md |
-| EXT-039 | `service-worker.ts:144-146`; `src/shared/first-run.ts` `showWelcome` :11; `src/pages/welcome.ts` | `scripts/smoke.ts`, `test/design-0.13.test.ts` | README "Using it" |
-| EXT-040 | `src/shared/modules.ts` :5; every `check*` in `core.ts` starts with `settings.modules.X` | `test/basics.test.ts`, `test/design-0.12.test.ts` | README; docs/MANAGED.md |
-| EXT-041 | `src/shared/protocol.ts` LIMITS :18, `parseContentRequest` :160, `parsePageRequest` :222; `service-worker.ts:123-141` | `test/protocol.test.ts` | THREAT_MODEL "Boundary 2/3" |
-| EXT-042 | `scripts/build.ts` :29, :83-86; `scripts/zip.ts` | `test/build.test.ts` | docs/ARCHITECTURE.md "Building" |
-| EXT-043 | `scripts/manifest.ts:91-96` | `test/build.test.ts` | README "Status"; ARCHITECTURE "Differences" |
+| EXT-001 | `src/content/main-hooks.ts` `installHooks` with `makeWriteText`, `makeWrite`, `makeExec`; manifest `buildManifest` (`content_scripts`) | `scripts/smoke.ts`, `test/hooks.test.ts`, `test/audit-0.15.test.ts`, `test/push-lure.test.ts` | THREAT_MODEL.md "Getting around the clipboard hooks"; docs/ARCHITECTURE.md |
+| EXT-002 | `isolated.ts` `guardWrite`, `act`, `presentBlock`; `core.ts` `checkClipboard`; `decisions.ts` `decidePaste`; `models.ts` `pasteBlockModel` | `scripts/smoke.ts`, `test/core.test.ts`, `test/decisions.test.ts` | README "What it protects" (Paste guard) |
+| EXT-003 | `src/content/ui.ts` `startHold`, `route`; `src/shared/friction.ts` `HOLD_MS` | `scripts/smoke.ts`, `test/basics.test.ts` | README; THREAT_MODEL "UI redress" |
+| EXT-004 | `isolated.ts` `onCopyCapture`, `onCopyBubble`, `settleCopy`; `src/shared/copytrack.ts`; `decidePaste` | `scripts/smoke.ts`, `test/core.test.ts`, `test/decisions.test.ts` | docs/ARCHITECTURE.md "What happens on a copy" |
+| EXT-005 | `isolated.ts` `onClipboardChange`, `silentChange`; `src/shared/clip-ledger.ts` | `scripts/smoke.ts`, `test/clip-ledger.test.ts` | THREAT_MODEL "Hook bypass" limit (3) |
+| EXT-006 | `main-hooks.ts` `verify`; `isolated.ts` `onUp` case 't', `backstop` | `test/hooks.test.ts` | THREAT_MODEL |
+| EXT-007 | `main-hooks.ts` (getter wrap, `window.open`) | `scripts/smoke.ts`, `test/hooks.test.ts` | THREAT_MODEL "New windows (0.14.0)" |
+| EXT-008 | `isolated.ts` `evaluate`, `localModel`; `prefilter.ts` `looksRunnable` | `test/decisions.test.ts`, `test/prefilter.test.ts` | docs/ARCHITECTURE.md "Failure"; THREAT_MODEL "Flood" row |
+| EXT-009 | `isolated.ts` `underRateLimit`, `guardWrite` | `test/audit-0.16.test.ts`, `test/audit-0.16.2.test.ts` | THREAT_MODEL :54, :79 |
+| EXT-010 | `src/shared/channel.ts`; `src/content/channel-iso.ts`; `main-hooks.ts` `gate` | `test/hooks.test.ts`, `test/audit-0.15.test.ts` | docs/ARCHITECTURE.md "private channel"; THREAT_MODEL |
+| EXT-011 | `isolated.ts` `checkAuth`; `core.ts` `checkAuth`; `decisions.ts` `decideAuth`; `models.ts` `authModel` | `scripts/smoke.ts`, `test/core.test.ts`, `test/decisions.test.ts`, `test/navchain.test.ts` | README (Device-code, App-approval rows) |
+| EXT-012 | `core.ts`; `src/shared/signin-code.ts` `hasLoopbackRedirect` | `test/audit-0.14.test.ts`, `test/sign-in-tricks.test.ts` | CHANGELOG 0.14.0 (C8) |
+| EXT-013 | `isolated.ts` `codeHandout`; `core.ts` `codeHandout`, `checkAuth`; `src/shared/user-code.ts` | `scripts/smoke.ts`, `test/user-code.test.ts` | README (Device-code row) |
+| EXT-014 | `isolated.ts` `codePasteBlocks`, `readGate`, `onDrop`, `onPaste`; `main-hooks.ts` `makeReadText`, `makeRead`; `core.ts` `checkCodePaste` | `scripts/smoke.ts`, `test/sign-in-tricks.test.ts`, `test/audit-0.14.test.ts` | README (Sign-in address paste row); THREAT_MODEL |
+| EXT-015 | `isolated.ts` `checkLogin`, `loginBlocks`, `onFill`, `scanForPassword`; `core.ts` `checkLogin`; `decideLogin`; `models.ts` `loginModel` | `scripts/smoke.ts`, `test/core.test.ts`, `test/decisions.test.ts` | README (Look-alike row) |
+| EXT-016 | `core.ts`; `isolated.ts`, `onFrameField` | `scripts/smoke.ts`, `test/audit-0.14.test.ts` | CHANGELOG 0.14.0/0.15.0 (C4) |
+| EXT-017 | `isolated.ts` `findFakeWindow`, `layerTexts`, `scanForWindow`; `src/shared/drawn-window.ts`; `core.ts` `checkWindow` | `scripts/smoke.ts`, `test/sign-in-tricks.test.ts`, `test/audit-0.14.test.ts` | README (Fake sign-in window row) |
+| EXT-018 | `isolated.ts` `checkLure`; `core.ts` `checkPage`; `decideLure`; `src/shared/platform-hints.ts` | `scripts/smoke.ts`, `test/core.test.ts`, `test/decisions.test.ts`, `test/prefilter.test.ts` | README (Trusted-platform notice) |
+| EXT-019 | `isolated.ts` `onPaste`, `aiActive`; `core.ts` `checkSecrets`; `models.ts` `aiPasteModel` | `scripts/smoke.ts`, `test/core.test.ts`, `test/prefilter.test.ts`, `test/audit-0.11.test.ts`, `test/audit-0.16.test.ts` | README (AI-chat row) |
+| EXT-020 | `src/pages/options.ts`; `settings.ts` `sanitizeAiSites` | `scripts/smoke.ts`, `test/settings.test.ts` | README "Using it" |
+| EXT-021 | `service-worker.ts` `onDownload`; `core.ts` `downloadSeen`, `downloadInfo`, `downloadChoice`; `src/pages/download.ts`; `src/shared/downloads.ts` `opsForChoice` | `scripts/smoke.ts`, `test/core.test.ts`, `test/protocol.test.ts` | README (Risky-download row); docs/PERMISSIONS.md |
+| EXT-022 | `isolated.ts` `checkSupport`, `release`, `scareClick`; `core.ts` `checkSupport`, `muteTab`, `unmuteTab`; `main-hooks.ts` audio hooks | `scripts/smoke.ts`, `test/audit-0.14.test.ts`, `test/audit-0.15.test.ts`, `test/decisions.test.ts` | README (Fake support row); THREAT_MODEL "Web Audio" |
+| EXT-023 | `main-hooks.ts` `makePermission` (send 'n'); `isolated.ts` `checkPush`; `core.ts` `checkPush`; `src/shared/push-lure.ts` | `scripts/smoke.ts`, `test/push-lure.test.ts` | README (Fake click Allow row) |
+| EXT-024 | `isolated.ts` `checkCodeRelay`, `codeFieldFocused`, `fieldWords`; `core.ts` `checkCodeRelay`; `src/shared/code-relay.ts` | `scripts/smoke.ts`, `test/code-relay.test.ts` | README (Code-sharing row) |
+| EXT-025 | `isolated.ts` `hiddenText`, `notDrawn`, `checkHiddenPrompt`; `core.ts` `checkHiddenPrompt`; `src/shared/hidden-prompt.ts` | `scripts/smoke.ts`, `test/audit-0.15.test.ts` | README (Hidden instructions row); THREAT_MODEL "Hiding instructions" |
+| EXT-026 | `src/content/ui.ts` `ensureHost`, `check`, `route`, IntersectionObserver | `scripts/smoke.ts` | THREAT_MODEL "UI redress" |
+| EXT-027 | `src/content/ui-relay.ts`; `core.ts`; `isolated.ts` | `scripts/smoke.ts` | docs/ARCHITECTURE.md; docs/PERFORMANCE.md |
+| EXT-028 | `src/pages/popup.ts` `render`; `src/pages/status.ts` | `scripts/smoke.ts`, `test/design-0.12.test.ts`, `test/design-0.13.test.ts` | README "Using it" |
+| EXT-029 | `core.ts` `handlePage` add-trust, `isSharedBase`; `src/shared/allowlist.ts` `normalizePattern`, TRUST_DURATIONS | `scripts/smoke.ts`, `test/allowlist.test.ts`, `test/design-0.13.test.ts` | README "Trust this site"; THREAT_MODEL "escape hatches" |
+| EXT-030 | `core.ts` ACK_MS, `setAck`, `ackKey` | `test/core.test.ts` | THREAT_MODEL "escape hatches" |
+| EXT-031 | `core.ts` `context`; `models.ts` `base`; `ui.ts`; `options.ts`; `welcome.ts` | `scripts/smoke.ts`, `test/family.test.ts`, `test/audit-0.16.test.ts` | README; docs/MANAGED.md |
+| EXT-032 | `settings.ts` `parseManaged`, `applyManaged`, `keepLocked`; `core.ts` `getEffective`; `scripts/manifest.ts` `managedSchema` | `scripts/smoke.ts`, `test/family.test.ts`, `test/design-0.12.test.ts`, `test/audit-0.16.test.ts` | docs/MANAGED.md |
+| EXT-033 | `settings.ts` `exportSettings`, `importSettings`; `core.ts` import; `options.ts` | `test/settings.test.ts`, `test/core.test.ts` | README; THREAT_MODEL "Hostile data" |
+| EXT-034 | `src/shared/history.ts` HISTORY_CAP, `makeEntry`; `core.ts` `record`, clear-history | `scripts/smoke.ts`, `test/core.test.ts`, `test/settings.test.ts` | README "Privacy"; docs/PRIVACY.md |
+| EXT-035 | `src/shared/navchain.ts`; `core.ts` | `test/navchain.test.ts` | THREAT_MODEL "Privacy threats" |
+| EXT-036 | `service-worker.ts` `loadMessages` (the only fetch, of packaged files); `EXTENSION_CSP`; `bundleProblems` at build time | `test/build.test.ts` | README "Network use"; docs/PRIVACY.md |
+| EXT-037 | `src/shared/i18n.ts`; `src/locales/*.json`; `scripts/locales.ts`; `core.ts` `i18n` | `test/i18n.test.ts`, `test/design-0.12.test.ts` | README "Languages" |
+| EXT-038 | `src/pages/options.ts` `runAudit`; `src/shared/ext-audit.ts` | `test/ext-audit.test.ts` | README; docs/PERMISSIONS.md |
+| EXT-039 | `service-worker.ts` `onInstalled` calls `showWelcome`; `src/pages/welcome.ts` | `scripts/smoke.ts`, `test/design-0.13.test.ts` | README "Using it" |
+| EXT-040 | `src/shared/modules.ts`; every `check*` in `core.ts` starts with `settings.modules.X` | `test/basics.test.ts`, `test/design-0.12.test.ts` | README; docs/MANAGED.md |
+| EXT-041 | `src/shared/protocol.ts` `LIMITS`, `parseContentRequest`, `parsePageRequest`; the `onMessage` listener in `service-worker.ts` | `test/protocol.test.ts` | THREAT_MODEL "Boundary 2/3" |
+| EXT-042 | `scripts/build.ts`; `scripts/zip.ts` | `test/build.test.ts` | docs/ARCHITECTURE.md "Building" |
+| EXT-043 | `buildManifest` for the Firefox target (`FIREFOX_ID`, `browser_specific_settings`) | `test/build.test.ts` | README "Status"; ARCHITECTURE "Differences" |
 | EXT-044 | `src/shared/prefilter.ts`; `src/shared/engine-tables.ts`; `scripts/engine-tables.ts` | `test/prefilter.test.ts`, `test/engine-0.1.31.test.ts` | docs/ARCHITECTURE.md "The pre-filters" |
-| EXT-045 | `core.ts` `warmPageRules` :162, `warmIfPlatform` :168 | (none) | docs/ARCHITECTURE.md "Engine cold start" |
+| EXT-045 | `core.ts` `warmPageRules`, `warmIfPlatform` | (none) | docs/ARCHITECTURE.md "Engine cold start" |
 | EXT-046 | n/a | (none) | ROADMAP.md (**unverified** exact item) |
 | EXT-047 | `scripts/engine-lock.ts`; CI and release workflows | `.github/workflows/ci.yml` | CHANGELOG |
 | EXT-048 | `scripts/hygiene.ts` | `test/build.test.ts` | CHANGELOG |
@@ -232,7 +232,7 @@ Requirement → where it is implemented → how it is verified → where it is d
 
 | ID | Implemented in | Verified by | Documented in |
 |---|---|---|---|
-| WEB-001 | `site/src/index.html:6` CSP; `scripts/build.ts sprite/fonts` | `site/scripts/check.ts` | site/README.md |
+| WEB-001 | CSP meta tag in `site/src/index.html`; `site/scripts/build.ts` `sprite`, `fonts` | `site/scripts/check.ts` | site/README.md |
 | WEB-002 | styles.css | `site/scripts/check.ts` | site/README.md; design/README.md |
 | WEB-003 | `site/src/main.js` (menu block) | `site/scripts/check.ts` | site/README.md |
 | WEB-004 | `main.js` (demo block) | `site/scripts/check.ts` | not documented in site/README |
@@ -311,7 +311,7 @@ Requirement → where it is implemented → how it is verified → where it is d
 | CLP-020 | platform/windows/startup.ts `startupSpec`, `isQuotablePath`; cli.ts | `test/service-cli.test.ts` | README "Start it when you sign in" |
 | CLP-021 | cli.ts `cmdCleanup`; store.ts | `test/service-cli.test.ts` | README "What it changes on your PC" |
 | CLP-022 | i18n/locales.ts, i18n/index.ts | `test/alerts.test.ts` | README "Languages" |
-| CLP-023 | whole tool; helper ps1 | `test/integrity.test.ts` | README "Network use" |
+| CLP-023 | whole tool; the helper scripts in `helper/` (`safetycatch-helper.ps1`) have no networking commands | `test/integrity.test.ts` | README "Network use" |
 | CLP-024 | scripts/smoke.ts | `scripts/smoke.ts` | README "Development", docs/MANUAL_TEST.md |
 | CLP-025 | none | (none) | README Limitations, ROADMAP.md |
 
