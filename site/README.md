@@ -1,6 +1,6 @@
 # SafetyCatch website
 
-The home page at https://safetycatch.github.io/safetycatch/. Plain HTML and CSS, one small script for the mobile menu, no tracking and no request to any other server.
+The home page at https://safetycatch.github.io/safetycatch/. Plain HTML and CSS with one small script (`src/main.js`: the mobile menu, the tools walk-through with its Pause button, and the language picker for the app screenshots), no tracking and no request to any other server. The page shares its web address (safetycatch.github.io) with the scam checker and the photo app; it stores nothing in the browser.
 
 ```sh
 pnpm install

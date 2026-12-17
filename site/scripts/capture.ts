@@ -9,12 +9,8 @@
 //   (here)                             node scripts/capture.ts
 // Writes src/img/app-*.webp (390 x 844 CSS pixels at 2x).
 
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { encodePng } from '../../safetycatch-scam-checker/scripts/png.ts';
-import { encodeQr, renderQr } from '../../safetycatch-scam-checker/test/helpers/qr-encode.ts';
 import { Browser } from './chrome.ts';
 import { serve } from './serve.ts';
 
@@ -35,14 +31,7 @@ const BANK_SCAM: Readonly<Record<string, string>> = {
   ur: 'آپ کا بینک اکاؤنٹ بند کر دیا گیا ہے۔ اپنا اے ٹی ایم کارڈ نمبر اور پن کوڈ فوری طور پر اس نمبر پر بھیجیں 03001234567',
   id: 'Rekening bank Anda telah diblokir. Segera kirim nomor kartu ATM dan PIN Anda ke nomor ini: 0812 0000 0123',
 };
-// The shape of a WhatsApp "link a device" code (made-up key material).
-const B64 = 'QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVphYmNkZWZnaGlqa2xtbm9wcXJzdHV2d3h5ejAxMjM0NTY3ODk=';
-const WHATSAPP = `2@${B64.slice(0, 40)},${B64.slice(0, 44)},${B64.slice(4, 48)},${B64.slice(0, 24)}`;
 
-const work = mkdtempSync(path.join(tmpdir(), 'safetycatch-capture-'));
-const qrFile = path.join(work, 'qr.png');
-const pic = renderQr(encodeQr(WHATSAPP), { scale: 8 });
-writeFileSync(qrFile, encodePng(pic.width, pic.height, pic.data));
 
 const server = await serve(APP);
 const browser = await Browser.launch();
@@ -74,21 +63,10 @@ try {
   await p.waitFor(`document.querySelector('#view-title')?.textContent === 'Check a message or link'`, 20000);
   await p.waitFor(`document.documentElement.dataset.offlineReady === 'true'`, 30000);
 
+  // Only the screens a page uses are captured (round 5, F14): the result and the eight languages.
   await typeAndCheck(PARCEL);
-  await shot('app-check');
   await submit();
   await shot('app-result');
-
-  await route('scan', '#scan-file');
-  const { root } = (await p.send('DOM.getDocument')) as { root: { nodeId: number } };
-  const { nodeId } = (await p.send('DOM.querySelector', { nodeId: root.nodeId, selector: '#scan-file' })) as { nodeId: number };
-  await p.send('DOM.setFileInputFiles', { nodeId, files: [qrFile] });
-  if (!(await p.waitFor(`document.querySelector('section.result') && location.hash === '#result'`, 30000))) throw new Error('no QR result');
-  await shot('app-qr');
-
-  await route('call', 'main');
-  await new Promise((r) => setTimeout(r, 500));
-  await shot('app-call');
 
   for (const [lang, text] of Object.entries(BANK_SCAM)) {
     await route('more', '#language');
@@ -106,5 +84,4 @@ try {
 } finally {
   await browser.close();
   await server.close();
-  rmSync(work, { recursive: true, force: true });
 }

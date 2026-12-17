@@ -12,7 +12,7 @@
 // as "not yet", which is not a failure; a copy that differs is.
 
 import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -22,32 +22,16 @@ const SOURCE = path.join(HERE, 'safetycatch-tokens.css');
 const LOCK_NAME = 'safetycatch-tokens.lock.json';
 const COPY_NAME = 'safetycatch-tokens.css';
 
-/** Apps and where their copy lives. `null` = find it: the folder that holds a
- * `safetycatch-tokens.lock.json` under the repository's src/. The extension
- * keeps no lock file: its own test pins the copy's SHA-256 (test/audit-0.15.test.ts),
- * so for it only the copy itself is compared. */
-export const APPS: readonly { repo: string; dir: string | null; noLock?: boolean }[] = [
+/** Apps and the folder of their copy. The extension keeps no lock file: its own
+ * test pins the copy's SHA-256 (test/audit-0.15.test.ts), so for it only the
+ * copy itself is compared. */
+export const APPS: readonly { repo: string; dir: string; noLock?: boolean }[] = [
   { repo: 'safetycatch-scam-checker', dir: 'src/app' },
   { repo: 'safetycatch-photo-privacy', dir: 'src/app' },
   { repo: 'safetycatch-browser-extension', dir: 'src/pages', noLock: true },
 ];
 
 export const sha256 = (b: Buffer | string): string => createHash('sha256').update(b).digest('hex');
-
-function findLockDir(root: string): string | null {
-  const stack = [path.join(root, 'src')];
-  while (stack.length > 0) {
-    const dir = stack.pop()!;
-    if (!existsSync(dir)) continue;
-    for (const name of readdirSync(dir)) {
-      if (name === 'node_modules' || name.startsWith('.')) continue;
-      const full = path.join(dir, name);
-      if (name === LOCK_NAME) return dir;
-      if (statSync(full).isDirectory()) stack.push(full);
-    }
-  }
-  return null;
-}
 
 export interface AppState {
   repo: string;
@@ -62,8 +46,7 @@ export function inspect(workspace = WORKSPACE, source = SOURCE): AppState[] {
   return APPS.map(({ repo, dir, noLock }) => {
     const root = path.join(workspace, repo);
     if (!existsSync(root)) return { repo, state: 'no repo' };
-    const where = dir === null ? findLockDir(root) : path.join(root, dir);
-    if (where === null) return { repo, state: 'not yet', detail: `no ${LOCK_NAME} under src/` };
+    const where = path.join(root, dir);
     const file = path.join(where, COPY_NAME);
     if (!existsSync(file)) return { repo, state: 'not yet', file };
     const got = readFileSync(file);
@@ -83,8 +66,7 @@ export function write(workspace = WORKSPACE, source = SOURCE): string[] {
   for (const { repo, dir, noLock } of APPS) {
     const root = path.join(workspace, repo);
     if (!existsSync(root)) continue;
-    const where = dir === null ? findLockDir(root) : path.join(root, dir);
-    if (where === null) continue;
+    const where = path.join(root, dir);
     writeFileSync(path.join(where, COPY_NAME), want);
     if (!noLock) writeFileSync(path.join(where, LOCK_NAME), lock);
     written.push(path.relative(workspace, path.join(where, COPY_NAME)));
